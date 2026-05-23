@@ -1,0 +1,639 @@
+<!DOCTYPE html><html lang="es"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DDL — MySQL Cheatsheet</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0d12;
+  --surface: #11141c;
+  --surface2: #181c27;
+  --border: #1f2333;
+  --border2: #2a3045;
+  --accent: #00c8f8;
+  --accent2: #ff5e3a;
+  --accent3: #6d28d9;
+  --accent4: #10b981;
+  --accent5: #f59e0b;
+  --accent6: #ec4899;
+  --text: #dde4f0;
+  --text-dim: #4a5568;
+  --text-mid: #8896aa;
+  --code-bg: #090b10;
+  --kw: #00c8f8;
+  --str: #10b981;
+  --cmt: #3d4d63;
+  --tp: #f59e0b;
+  --fn-col: #c084fc;
+  --num: #fb923c;
+  --tbl: #fbbf24;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── NAV ── */
+.topnav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(11,13,18,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: 52px;
+}
+.nav-logo {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  letter-spacing: -0.5px;
+  padding-right: 28px;
+  border-right: 1px solid var(--border2);
+  margin-right: 8px;
+  white-space: nowrap;
+}
+.nav-logo span { color: var(--accent); }
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav-links::-webkit-scrollbar { display: none; }
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 3px;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-mid);
+  letter-spacing: 0.3px;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.nav-link:hover { color: #fff; background: var(--surface2); }
+.nav-link.active { color: #fff; background: var(--surface2); }
+.nav-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ── PAGE HERO ── */
+.page-hero {
+  padding: 52px 48px 40px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-end;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+.hero-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+}
+.hero-title {
+  font-size: clamp(40px, 5vw, 72px);
+  font-weight: 800;
+  letter-spacing: -2px;
+  line-height: 0.95;
+  color: #fff;
+}
+.hero-title .accent { color: var(--accent); }
+.hero-desc {
+  font-size: 13px;
+  color: var(--text-mid);
+  margin-top: 14px;
+  font-family: 'JetBrains Mono', monospace;
+  max-width: 540px;
+  line-height: 1.7;
+}
+.hero-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+.htag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 2px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border: 1px solid;
+}
+
+/* ── WRAPPER ── */
+.wrapper { max-width: 1400px; margin: 0 auto; padding: 40px 48px 80px; }
+.section { margin-bottom: 48px; }
+.section-header {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 18px;
+}
+.section-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; color: var(--text-dim); min-width: 24px;
+}
+.section-title {
+  font-size: 11px; font-weight: 700; letter-spacing: 2.5px;
+  text-transform: uppercase; color: #fff;
+}
+.section-line { flex:1; height:1px; background:var(--border); }
+.section-src {
+  font-family: 'JetBrains Mono', monospace; font-size: 10px;
+  color: var(--text-dim); padding: 2px 8px;
+  border: 1px solid var(--border); border-radius: 2px;
+}
+
+/* ── GRIDS ── */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.g4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; }
+.span2 { grid-column: span 2; }
+.span3 { grid-column: span 3; }
+.span4 { grid-column: span 4; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 18px;
+  position: relative; overflow: hidden;
+}
+.card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+}
+.c-blue::before   { background: var(--accent); }
+.c-orange::before { background: var(--accent2); }
+.c-green::before  { background: var(--accent4); }
+.c-purple::before { background: var(--fn-col); }
+.c-yellow::before { background: var(--accent5); }
+.c-violet::before { background: var(--accent3); }
+.c-pink::before   { background: var(--accent6); }
+
+.card-label {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.l-blue   { color: var(--accent); }
+.l-orange { color: var(--accent2); }
+.l-green  { color: var(--accent4); }
+.l-purple { color: var(--fn-col); }
+.l-yellow { color: var(--accent5); }
+.l-violet { color: var(--accent3); }
+.l-pink   { color: var(--accent6); }
+
+/* ── CODE ── */
+pre, code, .cb { font-family: 'JetBrains Mono', monospace; }
+.cb {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 13px 15px;
+  font-size: 11.5px;
+  line-height: 1.75;
+  overflow-x: auto;
+  white-space: pre;
+}
+.cb+.cb, .cb+.sublabel { margin-top: 8px; }
+.kw  { color: var(--kw); font-weight: 600; }
+.str { color: var(--str); }
+.cmt { color: var(--cmt); font-style: italic; }
+.tp  { color: var(--tp); }
+.fn  { color: var(--fn-col); }
+.num { color: var(--num); }
+.op  { color: #d946ef; }
+.tbl { color: var(--tbl); }
+
+/* ── TABLES ── */
+.rt { width:100%; border-collapse:collapse; font-size:11.5px; }
+.rt th {
+  font-family: 'JetBrains Mono', monospace; font-size:9.5px;
+  font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
+  color: var(--text-dim); text-align:left;
+  padding: 7px 10px; border-bottom: 1px solid var(--border);
+}
+.rt td {
+  padding: 6px 10px; border-bottom: 1px solid rgba(31,35,51,0.7);
+  vertical-align: top; color: var(--text-mid); line-height:1.5;
+}
+.rt td:first-child {
+  font-family: 'JetBrains Mono', monospace; font-size:11px;
+  color: var(--accent4); white-space:nowrap;
+}
+.rt tr:hover td { background: rgba(255,255,255,0.015); }
+.rt tr:last-child td { border-bottom: none; }
+
+/* ── LISTS ── */
+.il { list-style:none; }
+.il li {
+  display:flex; gap:9px; padding:5px 0;
+  font-size:12px; color:var(--text-mid);
+  border-bottom: 1px solid rgba(31,35,51,0.5);
+  align-items:flex-start;
+}
+.il li:last-child { border-bottom:none; }
+.il li::before {
+  content:'▸'; color:var(--accent); font-size:9px;
+  margin-top:4px; flex-shrink:0;
+}
+.il li strong {
+  font-family:'JetBrains Mono',monospace;
+  color:var(--text); font-size:11px; font-weight:600;
+}
+
+/* ── MISC ── */
+.sublabel {
+  font-family:'JetBrains Mono',monospace; font-size:9.5px;
+  font-weight:700; letter-spacing:2px; text-transform:uppercase;
+  color:var(--text-dim); margin-bottom:5px; margin-top:12px;
+}
+.note {
+  margin-top:10px; padding:9px 13px;
+  border-left:2px solid; background:rgba(255,255,255,0.018);
+  font-size:11px; font-family:'JetBrains Mono',monospace;
+  color:var(--text-dim); line-height:1.65;
+}
+.note.blue   { border-color:var(--accent); }
+.note.green  { border-color:var(--accent4); }
+.note.orange { border-color:var(--accent2); }
+.note.yellow { border-color:var(--accent5); }
+.note.purple { border-color:var(--fn-col); }
+
+.op-grid { display:grid; grid-template-columns:1fr 1fr; gap:3px; }
+.op-row  { display:flex; gap:8px; align-items:center; padding:5px 8px; background:var(--code-bg); border-radius:3px; font-size:11.5px; }
+.op-sym  { font-family:'JetBrains Mono',monospace; color:#d946ef; font-weight:600; min-width:80px; }
+.op-d    { color:var(--text-mid); font-size:11px; }
+
+.full-syn {
+  background:var(--code-bg); border:1px solid var(--accent3);
+  border-radius:4px; padding:16px 18px;
+  font-family:'JetBrains Mono',monospace; font-size:11.5px;
+  line-height:1.85; color:var(--text);
+}
+
+.prow { display:flex; align-items:center; gap:12px; padding:6px 10px; background:var(--code-bg); border-radius:3px; margin-bottom:3px; }
+.pn   { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-dim); min-width:22px; }
+.po   { font-family:'JetBrains Mono',monospace; font-size:11.5px; color:#d946ef; flex:1; }
+.pd   { font-size:11px; color:var(--text-dim); }
+
+@media(max-width:900px){
+  .g3,.g4{grid-template-columns:1fr 1fr;}
+  .span3,.span4{grid-column:span 2;}
+  .wrapper{padding:32px 24px 60px;}
+  .page-hero{padding:36px 24px 28px;}
+}
+@media(max-width:600px){
+  .g2,.g3,.g4{grid-template-columns:1fr;}
+  .span2,.span3,.span4{grid-column:span 1;}
+}
+</style>
+</head><body>
+<nav class="topnav">
+  <a class="nav-logo" href="index.html">My<span>SQL</span></a>
+  <div class="nav-links">
+    <a class="nav-link" href="index.html"><span class="nav-dot" style="background:#6b7280"></span>Índice</a>
+    <a class="nav-link active" href="ddl.html"><span class="nav-dot" style="background:#00c8f8"></span>DDL</a>
+    <a class="nav-link" href="dml.html"><span class="nav-dot" style="background:#ff5e3a"></span>DML</a>
+    <a class="nav-link" href="dql.html"><span class="nav-dot" style="background:#10b981"></span>DQL · Consultas</a>
+    <a class="nav-link" href="vdl.html"><span class="nav-dot" style="background:#c084fc"></span>VDL · Vistas</a>
+    <a class="nav-link" href="prog.html"><span class="nav-dot" style="background:#f59e0b"></span>Programación</a>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div>
+    <div class="hero-eyebrow">UD3 · Data Definition Language</div>
+    <div class="hero-title"><span class="accent">DDL</span></div>
+    <div class="hero-desc">Definición del esquema: tipos de datos, operadores, funciones predefinidas, creación y modificación de tablas.</div>
+    <div class="hero-tags">
+      <span class="htag" style="color:var(--accent);border-color:rgba(0,200,248,.3);background:rgba(0,200,248,.05)">CREATE TABLE</span>
+      <span class="htag" style="color:var(--accent);border-color:rgba(0,200,248,.3);background:rgba(0,200,248,.05)">ALTER TABLE</span>
+      <span class="htag" style="color:var(--accent);border-color:rgba(0,200,248,.3);background:rgba(0,200,248,.05)">DROP TABLE</span>
+      <span class="htag" style="color:var(--accent);border-color:rgba(0,200,248,.3);background:rgba(0,200,248,.05)">CONSTRAINTS</span>
+    </div>
+  </div>
+</div>
+
+<div class="wrapper">
+
+<!-- ── 1. TIPOS DE DATOS ── -->
+<div class="section">
+  <div class="section-header"><span class="section-num">01</span><span class="section-title">Tipos de Datos</span><span class="section-line"></span><span class="section-src">UD3 §4.3</span></div>
+  <div class="g3">
+    <div class="card c-blue">
+      <div class="card-label l-blue">Numéricos</div>
+      <table class="rt">
+        <thead><tr><th>Tipo</th><th>Rango</th></tr></thead>
+        <tbody>
+          <tr><td>BIT / BOOL</td><td>0 ó 1</td></tr>
+          <tr><td>TINYINT</td><td>-128…127 · UNSIGNED 0…255</td></tr>
+          <tr><td>SMALLINT</td><td>-32768…32767 · UNSIGNED 0…65535</td></tr>
+          <tr><td>MEDIUMINT</td><td>±8.388.608</td></tr>
+          <tr><td>INT</td><td>±2.147.483.647</td></tr>
+          <tr><td>BIGINT</td><td>±9.223.372.036.854.775.807</td></tr>
+          <tr><td>FLOAT(m,d)</td><td>Decimal coma flotante simple</td></tr>
+          <tr><td>DOUBLE</td><td>Coma flotante doble precisión</td></tr>
+          <tr><td>DECIMAL(m,d)</td><td>Almacena como cadena, exacto</td></tr>
+        </tbody>
+      </table>
+      <div class="note blue">SIGNED / UNSIGNED · ZEROFILL: INT(5) ZEROFILL → 00023</div>
+    </div>
+    <div class="card c-orange">
+      <div class="card-label l-orange">Cadenas de Texto</div>
+      <table class="rt">
+        <thead><tr><th>Tipo</th><th>Descripción</th></tr></thead>
+        <tbody>
+          <tr><td>CHAR(n)</td><td>Longitud fija 1-255. Más rápido</td></tr>
+          <tr><td>VARCHAR(n)</td><td>Longitud variable 1-255. Más eficiente</td></tr>
+          <tr><td>TINYTEXT/BLOB</td><td>Hasta 255 caracteres</td></tr>
+          <tr><td>TEXT/BLOB</td><td>255 – 65.535 caracteres</td></tr>
+          <tr><td>MEDIUMTEXT/BLOB</td><td>Hasta 16.777.215 chars</td></tr>
+          <tr><td>LONGTEXT/BLOB</td><td>Hasta 4.294.967.295 chars</td></tr>
+          <tr><td>ENUM('a','b'…)</td><td>Un valor de la lista (máx 64k)</td></tr>
+          <tr><td>SET('a','b'…)</td><td>Cero, uno o varios de la lista</td></tr>
+        </tbody>
+      </table>
+      <div class="note orange">TEXT: case-insensitive · BLOB: binario, distingue mayúsculas</div>
+    </div>
+    <div class="card c-green">
+      <div class="card-label l-green">Fecha y Hora</div>
+      <table class="rt">
+        <thead><tr><th>Tipo</th><th>Formato / Rango</th></tr></thead>
+        <tbody>
+          <tr><td>DATE</td><td>YYYY-MM-DD · 0000-01-01 → 9999-12-31</td></tr>
+          <tr><td>DATETIME</td><td>YYYY-MM-DD HH:MM:SS · 1001 → 9999</td></tr>
+          <tr><td>TIME</td><td>HH:MM:SS · -838:59:59 → 838:59:59</td></tr>
+          <tr><td>YEAR</td><td>2 ó 4 dígitos · 1901 → 2155</td></tr>
+        </tbody>
+      </table>
+      <div class="note green">Las fechas se escriben como cadenas: '2024-01-15'</div>
+      <div class="sublabel">Varios</div>
+      <table class="rt">
+        <tbody>
+          <tr><td>ENUM(lista)</td><td>Un solo valor de la lista</td></tr>
+          <tr><td>SET(lista)</td><td>Ninguno, uno o varios de la lista</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ── 2. OPERADORES ── -->
+<div class="section">
+  <div class="section-header"><span class="section-num">02</span><span class="section-title">Operadores</span><span class="section-line"></span><span class="section-src">UD3 §4.4</span></div>
+  <div class="g3">
+    <div class="card c-purple">
+      <div class="card-label l-purple">Aritméticos</div>
+      <div class="op-grid">
+        <div class="op-row"><span class="op-sym">+</span><span class="op-d">Suma</span></div>
+        <div class="op-row"><span class="op-sym">-</span><span class="op-d">Resta</span></div>
+        <div class="op-row"><span class="op-sym">*</span><span class="op-d">Multiplicación</span></div>
+        <div class="op-row"><span class="op-sym">/</span><span class="op-d">División</span></div>
+        <div class="op-row"><span class="op-sym">DIV</span><span class="op-d">División entera</span></div>
+        <div class="op-row"><span class="op-sym">MOD / %</span><span class="op-d">Módulo (resto)</span></div>
+      </div>
+    </div>
+    <div class="card c-yellow">
+      <div class="card-label l-yellow">Comparación</div>
+      <div class="op-grid">
+        <div class="op-row"><span class="op-sym">=</span><span class="op-d">Igual</span></div>
+        <div class="op-row"><span class="op-sym">!= / &lt;&gt;</span><span class="op-d">Distinto</span></div>
+        <div class="op-row"><span class="op-sym">&lt; / &lt;=</span><span class="op-d">Menor / Menor-igual</span></div>
+        <div class="op-row"><span class="op-sym">&gt; / &gt;=</span><span class="op-d">Mayor / Mayor-igual</span></div>
+        <div class="op-row"><span class="op-sym">BETWEEN</span><span class="op-d">Entre dos valores</span></div>
+        <div class="op-row"><span class="op-sym">IN</span><span class="op-d">En lista de valores</span></div>
+        <div class="op-row"><span class="op-sym">IS NULL</span><span class="op-d">Es nulo</span></div>
+        <div class="op-row"><span class="op-sym">IS NOT NULL</span><span class="op-d">No es nulo</span></div>
+        <div class="op-row"><span class="op-sym">LIKE</span><span class="op-d">Patrón % y _</span></div>
+        <div class="op-row"><span class="op-sym">NOT LIKE</span><span class="op-d">No coincide patrón</span></div>
+      </div>
+    </div>
+    <div class="card c-blue">
+      <div class="card-label l-blue">Lógicos</div>
+      <div class="op-grid">
+        <div class="op-row"><span class="op-sym">AND / &amp;&amp;</span><span class="op-d">Conjunción</span></div>
+        <div class="op-row"><span class="op-sym">OR / ||</span><span class="op-d">Disyunción</span></div>
+        <div class="op-row"><span class="op-sym">NOT / !</span><span class="op-d">Negación</span></div>
+        <div class="op-row"><span class="op-sym">XOR</span><span class="op-d">Exclusión</span></div>
+      </div>
+      <div class="sublabel">Precedencia (↑ mayor → ↓ menor)</div>
+      <div class="prow"><span class="pn">1º</span><span class="po">*, /, DIV, MOD</span><span class="pd">Multiplicación/División</span></div>
+      <div class="prow"><span class="pn">2º</span><span class="po">+, -</span><span class="pd">Suma/Resta</span></div>
+      <div class="prow"><span class="pn">3º</span><span class="po">=, !=, &lt;, &gt;, LIKE, IN…</span><span class="pd">Comparación</span></div>
+      <div class="prow"><span class="pn">4º</span><span class="po">NOT, !</span><span class="pd">Negación</span></div>
+      <div class="prow"><span class="pn">5º</span><span class="po">AND, &amp;&amp;</span><span class="pd">Conjunción</span></div>
+      <div class="prow"><span class="pn">6º</span><span class="po">OR, ||, XOR</span><span class="pd">Disyunción</span></div>
+      <div class="note blue">LIKE: % = cualquier cadena · _ = un carácter exacto</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 3. FUNCIONES PREDEFINIDAS ── -->
+<div class="section">
+  <div class="section-header"><span class="section-num">03</span><span class="section-title">Funciones Predefinidas</span><span class="section-line"></span><span class="section-src">UD3 §4.5</span></div>
+  <div class="g3">
+    <div class="card c-blue">
+      <div class="card-label l-blue">Numéricas</div>
+      <table class="rt">
+        <thead><tr><th>Función</th><th>Devuelve</th></tr></thead>
+        <tbody>
+          <tr><td>ABS(n)</td><td>Valor absoluto</td></tr>
+          <tr><td>CEIL(n)</td><td>Entero ≥ n más pequeño</td></tr>
+          <tr><td>FLOOR(n)</td><td>Entero ≤ n más grande</td></tr>
+          <tr><td>ROUND(n, d)</td><td>n redondeado a d decimales</td></tr>
+          <tr><td>TRUNCATE(n, d)</td><td>n truncado a d decimales</td></tr>
+          <tr><td>MOD(n1, n2)</td><td>Resto de n1 ÷ n2</td></tr>
+          <tr><td>POWER(n1, n2)</td><td>n1 elevado a n2</td></tr>
+          <tr><td>SQRT(n)</td><td>Raíz cuadrada de n</td></tr>
+          <tr><td>RAND()</td><td>Aleatorio entre 0 y 1</td></tr>
+          <tr><td>SIGN(n)</td><td>-1, 0 ó 1 según signo</td></tr>
+          <tr><td>EXP(n)</td><td>e elevado a n</td></tr>
+          <tr><td>LN(n) / LOG(n)</td><td>Logaritmo natural / base 10</td></tr>
+          <tr><td>PI()</td><td>Valor de π</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card c-orange">
+      <div class="card-label l-orange">Cadenas</div>
+      <table class="rt">
+        <thead><tr><th>Función</th><th>Devuelve</th></tr></thead>
+        <tbody>
+          <tr><td>CONCAT(c1,c2,…)</td><td>Cadenas concatenadas</td></tr>
+          <tr><td>LENGTH(c)</td><td>Longitud en bytes</td></tr>
+          <tr><td>UPPER(c)</td><td>En mayúsculas</td></tr>
+          <tr><td>LOWER(c)</td><td>En minúsculas</td></tr>
+          <tr><td>LEFT(c, n)</td><td>n primeros caracteres</td></tr>
+          <tr><td>RIGHT(c, n)</td><td>n últimos caracteres</td></tr>
+          <tr><td>SUBSTR(c, n [,m])</td><td>Subcadena desde pos n, m chars</td></tr>
+          <tr><td>LOCATE(c1,c2[,p])</td><td>Posición de c1 en c2</td></tr>
+          <tr><td>REPLACE(c,b,r)</td><td>Sustituye b por r en c</td></tr>
+          <tr><td>LTRIM(c) / RTRIM(c)</td><td>Elimina espacios izq/der</td></tr>
+          <tr><td>LPAD(c,n,c2)</td><td>Rellena a izquierda hasta n</td></tr>
+          <tr><td>RPAD(c,n,c2)</td><td>Rellena a derecha hasta n</td></tr>
+          <tr><td>INSERT(c,p,l,c2)</td><td>Inserta c2 en c desde pos p, l chars</td></tr>
+          <tr><td>ASCII(c) / CHAR(n)</td><td>Código ↔ carácter ASCII</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card c-green">
+      <div class="card-label l-green">Fecha y Hora</div>
+      <table class="rt">
+        <thead><tr><th>Función</th><th>Devuelve</th></tr></thead>
+        <tbody>
+          <tr><td>CURDATE()</td><td>Fecha actual YYYY-MM-DD</td></tr>
+          <tr><td>CURTIME()</td><td>Hora actual HH:MM:SS</td></tr>
+          <tr><td>SYSDATE() / NOW()</td><td>Fecha y hora actuales</td></tr>
+          <tr><td>ADDDATE(f, n)</td><td>f + n días</td></tr>
+          <tr><td>SUBDATE(f, n)</td><td>f − n días</td></tr>
+          <tr><td>DATE_ADD(f,INTERVAL n u)</td><td>Suma intervalo (DAY, MONTH…)</td></tr>
+          <tr><td>DATE_SUB(f,INTERVAL n u)</td><td>Resta intervalo</td></tr>
+          <tr><td>DATEDIFF(f1, f2)</td><td>Días entre f1 y f2</td></tr>
+          <tr><td>DAYNAME(f)</td><td>Nombre del día de la semana</td></tr>
+          <tr><td>DAYOFMONTH(f)</td><td>Día del mes (1-31)</td></tr>
+          <tr><td>DAYOFWEEK(f)</td><td>1=Dom … 7=Sáb</td></tr>
+          <tr><td>MONTH(f) / YEAR(f)</td><td>Mes (1-12) / Año</td></tr>
+          <tr><td>HOUR(t)/MINUTE(t)/SECOND(t)</td><td>Partes de la hora</td></tr>
+        </tbody>
+      </table>
+      <div class="sublabel">Comparación / NULL</div>
+      <table class="rt">
+        <tbody>
+          <tr><td>GREATEST(lista)</td><td>Valor más grande</td></tr>
+          <tr><td>LEAST(lista)</td><td>Valor más pequeño</td></tr>
+          <tr><td>IFNULL(e1, e2)</td><td>e2 si e1 es NULL</td></tr>
+          <tr><td>ISNULL(e)</td><td>1 si NULL, 0 si no</td></tr>
+          <tr><td>STRCMP(c1, c2)</td><td>1 si iguales, 0 si no</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ── 4. CREATE TABLE ── -->
+<div class="section">
+  <div class="section-header"><span class="section-num">04</span><span class="section-title">CREATE TABLE</span><span class="section-line"></span><span class="section-src">UD3 §5</span></div>
+  <div class="g2">
+    <div class="card c-blue span2">
+      <div class="card-label l-blue">Sintaxis Completa</div>
+      <div class="full-syn"><span class="kw">CREATE TABLE</span> [<span class="kw">IF NOT EXISTS</span>] <span class="tbl">NombreTabla</span> (
+  <span class="cmt">-- Columnas con restricciones a nivel de columna:</span>
+  <span class="tbl">columna1</span>  <span class="tp">TipoDato</span>  [<span class="kw">NOT NULL</span>] [<span class="kw">DEFAULT</span> valor] [<span class="kw">AUTO_INCREMENT</span>]
+                   [<span class="kw">PRIMARY KEY</span>] [<span class="kw">UNIQUE</span>] [<span class="kw">CHECK</span>(expr)],
+  <span class="tbl">columna2</span>  <span class="tp">TipoDato</span>  [<span class="kw">NULL</span>],
+
+  <span class="cmt">-- Restricciones a nivel de tabla:</span>
+  [<span class="kw">CONSTRAINT</span> pk_Tabla]   <span class="kw">PRIMARY KEY</span> (<span class="tbl">col</span> [, <span class="tbl">col</span>...]),
+  [<span class="kw">CONSTRAINT</span> uq_Tabla_Col] <span class="kw">UNIQUE</span> (<span class="tbl">col</span> [, <span class="tbl">col</span>...]),
+  [<span class="kw">CONSTRAINT</span> ck_Tabla]   <span class="kw">CHECK</span> (expresion),
+  [<span class="kw">CONSTRAINT</span> fk_Tabla1_Tabla2]
+    <span class="kw">FOREIGN KEY</span> (<span class="tbl">col</span>) <span class="kw">REFERENCES</span> <span class="tbl">TablaRef</span>(<span class="tbl">colRef</span>)
+    [<span class="kw">ON DELETE</span> {<span class="str">CASCADE</span> | <span class="str">SET NULL</span> | <span class="str">NO ACTION</span> | <span class="str">RESTRICT</span>}]
+    [<span class="kw">ON UPDATE</span> {<span class="str">CASCADE</span> | <span class="str">SET NULL</span> | <span class="str">NO ACTION</span> | <span class="str">RESTRICT</span>}]
+);</div>
+    </div>
+
+    <div class="card c-orange">
+      <div class="card-label l-orange">Constraints (CONSTRAINTS)</div>
+      <ul class="il">
+        <li><strong>NOT NULL</strong> Exige valor; no admite nulos</li>
+        <li><strong>DEFAULT val</strong> Valor por defecto si no se indica</li>
+        <li><strong>PRIMARY KEY</strong> Identifica cada fila (1 por tabla, nunca NULL)</li>
+        <li><strong>UNIQUE</strong> Valor único; admite NULL</li>
+        <li><strong>CHECK(expr)</strong> Valida una condición al insertar/modificar</li>
+        <li><strong>FOREIGN KEY</strong> Referencia a PK de otra tabla (o la misma)</li>
+        <li><strong>AUTO_INCREMENT</strong> Entero que se incrementa solo (con PK)</li>
+      </ul>
+      <div class="note orange">Convención: pk_Tabla · fk_Tabla1_Tabla2 · uq_Tabla_Col · ck_Tabla</div>
+    </div>
+
+    <div class="card c-green">
+      <div class="card-label l-green">ON DELETE / ON UPDATE</div>
+      <ul class="il">
+        <li><strong>RESTRICT</strong> (defecto) No permite borrar/modificar si hay FK dependiente</li>
+        <li><strong>CASCADE</strong> Propaga borrado/modificación en cascada ← más usado</li>
+        <li><strong>SET NULL</strong> Pone NULL en las FK dependientes</li>
+        <li><strong>NO ACTION</strong> Igual efecto que RESTRICT</li>
+        <li><strong>SET DEFAULT</strong> Pone valor por defecto (no funciona en MySQL)</li>
+      </ul>
+      <div class="sublabel">Ejemplo con FK</div>
+      <div class="cb"><span class="kw">CREATE TABLE</span> <span class="tbl">prestamos</span> (
+  num     <span class="tp">INT(2)</span>  <span class="kw">PRIMARY KEY</span>,
+  socio   <span class="tp">INT(4)</span>,
+  <span class="kw">CONSTRAINT</span> fk_prestamos_socios
+    <span class="kw">FOREIGN KEY</span> (socio)
+    <span class="kw">REFERENCES</span> <span class="tbl">socios</span>(socio_no)
+    <span class="kw">ON DELETE SET NULL</span>
+    <span class="kw">ON UPDATE CASCADE</span>
+);</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 5. ALTER TABLE ── -->
+<div class="section">
+  <div class="section-header"><span class="section-num">05</span><span class="section-title">ALTER TABLE</span><span class="section-line"></span><span class="section-src">UD3 §5.3</span></div>
+  <div class="g2">
+    <div class="card c-yellow">
+      <div class="card-label l-yellow">Modificar Columnas</div>
+      <div class="sublabel">Añadir columna</div>
+      <div class="cb"><span class="kw">ALTER TABLE</span> <span class="tbl">socios</span>
+  <span class="kw">ADD</span> [<span class="kw">COLUMN</span>] email <span class="tp">VARCHAR(9)</span>;</div>
+      <div class="sublabel">Modificar tipo (sin cambiar nombre)</div>
+      <div class="cb"><span class="kw">ALTER TABLE</span> <span class="tbl">socios</span>
+  <span class="kw">MODIFY</span> apellidos <span class="tp">VARCHAR(14)</span> <span class="kw">NOT NULL</span>;</div>
+      <div class="sublabel">Renombrar columna (y cambiar tipo)</div>
+      <div class="cb"><span class="kw">ALTER TABLE</span> <span class="tbl">socios</span>
+  <span class="kw">CHANGE</span> apellidos apellidos_a <span class="tp">VARCHAR(20)</span>;</div>
+      <div class="sublabel">Borrar columna</div>
+      <div class="cb"><span class="kw">ALTER TABLE</span> <span class="tbl">socios</span>
+  <span class="kw">DROP COLUMN</span> fecha_alta;</div>
+    </div>
+    <div class="card c-blue">
+      <div class="card-label l-blue">Gestión de Constraints y Tabla</div>
+      <div class="sublabel">Añadir constraint</div>
+      <div class="cb"><span class="kw">ALTER TABLE</span> <span class="tbl">socios</span>
+  <span class="kw">ADD CONSTRAINT</span> uq_tel <span class="kw">UNIQUE</span>(telefono);</div>
+      <div class="sublabel">Borrar PK / FK</div>
+      <div class="cb"><span class="kw">ALTER TABLE</span> <span class="tbl">socios</span>
+  <span class="kw">DROP PRIMARY KEY</span>;
+
+<span class="kw">ALTER TABLE</span> <span class="tbl">prestamos</span>
+  <span class="kw">DROP FOREIGN KEY</span> fk_prestamos_socios;</div>
+      <div class="sublabel">Renombrar tabla</div>
+      <div class="cb"><span class="kw">ALTER TABLE</span> <span class="tbl">socios</span>
+  <span class="kw">RENAME TO</span> socios_nueva;
+<span class="cmt">-- o también:</span>
+<span class="kw">RENAME TABLE</span> <span class="tbl">socios</span> <span class="kw">TO</span> <span class="tbl">socios_nueva</span>;</div>
+      <div class="sublabel">Eliminar tabla / BD</div>
+      <div class="cb"><span class="kw">DROP TABLE</span>    [<span class="kw">IF EXISTS</span>] <span class="tbl">tabla</span>;
+<span class="kw">DROP DATABASE</span> [<span class="kw">IF EXISTS</span>] nombre;</div>
+      <div class="sublabel">Comandos de inspección</div>
+      <div class="cb"><span class="kw">SHOW DATABASES</span>;
+<span class="kw">SHOW TABLES</span>;
+<span class="kw">DESCRIBE</span> <span class="tbl">tabla</span>;          <span class="cmt">-- estructura</span>
+<span class="kw">SHOW CREATE TABLE</span> <span class="tbl">tabla</span>;  <span class="cmt">-- DDL completo</span></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /wrapper -->
+</body></html>

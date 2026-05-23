@@ -1,0 +1,539 @@
+<!DOCTYPE html><html lang="es"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DML — MySQL Cheatsheet</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0d12;
+  --surface: #11141c;
+  --surface2: #181c27;
+  --border: #1f2333;
+  --border2: #2a3045;
+  --accent: #00c8f8;
+  --accent2: #ff5e3a;
+  --accent3: #6d28d9;
+  --accent4: #10b981;
+  --accent5: #f59e0b;
+  --accent6: #ec4899;
+  --text: #dde4f0;
+  --text-dim: #4a5568;
+  --text-mid: #8896aa;
+  --code-bg: #090b10;
+  --kw: #00c8f8;
+  --str: #10b981;
+  --cmt: #3d4d63;
+  --tp: #f59e0b;
+  --fn-col: #c084fc;
+  --num: #fb923c;
+  --tbl: #fbbf24;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── NAV ── */
+.topnav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(11,13,18,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: 52px;
+}
+.nav-logo {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  letter-spacing: -0.5px;
+  padding-right: 28px;
+  border-right: 1px solid var(--border2);
+  margin-right: 8px;
+  white-space: nowrap;
+}
+.nav-logo span { color: var(--accent); }
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav-links::-webkit-scrollbar { display: none; }
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 3px;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-mid);
+  letter-spacing: 0.3px;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.nav-link:hover { color: #fff; background: var(--surface2); }
+.nav-link.active { color: #fff; background: var(--surface2); }
+.nav-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ── PAGE HERO ── */
+.page-hero {
+  padding: 52px 48px 40px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-end;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+.hero-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+}
+.hero-title {
+  font-size: clamp(40px, 5vw, 72px);
+  font-weight: 800;
+  letter-spacing: -2px;
+  line-height: 0.95;
+  color: #fff;
+}
+.hero-title .accent { color: var(--accent); }
+.hero-desc {
+  font-size: 13px;
+  color: var(--text-mid);
+  margin-top: 14px;
+  font-family: 'JetBrains Mono', monospace;
+  max-width: 540px;
+  line-height: 1.7;
+}
+.hero-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+.htag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 2px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border: 1px solid;
+}
+
+/* ── WRAPPER ── */
+.wrapper { max-width: 1400px; margin: 0 auto; padding: 40px 48px 80px; }
+.section { margin-bottom: 48px; }
+.section-header {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 18px;
+}
+.section-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; color: var(--text-dim); min-width: 24px;
+}
+.section-title {
+  font-size: 11px; font-weight: 700; letter-spacing: 2.5px;
+  text-transform: uppercase; color: #fff;
+}
+.section-line { flex:1; height:1px; background:var(--border); }
+.section-src {
+  font-family: 'JetBrains Mono', monospace; font-size: 10px;
+  color: var(--text-dim); padding: 2px 8px;
+  border: 1px solid var(--border); border-radius: 2px;
+}
+
+/* ── GRIDS ── */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.g4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; }
+.span2 { grid-column: span 2; }
+.span3 { grid-column: span 3; }
+.span4 { grid-column: span 4; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 18px;
+  position: relative; overflow: hidden;
+}
+.card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+}
+.c-blue::before   { background: var(--accent); }
+.c-orange::before { background: var(--accent2); }
+.c-green::before  { background: var(--accent4); }
+.c-purple::before { background: var(--fn-col); }
+.c-yellow::before { background: var(--accent5); }
+.c-violet::before { background: var(--accent3); }
+.c-pink::before   { background: var(--accent6); }
+
+.card-label {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.l-blue   { color: var(--accent); }
+.l-orange { color: var(--accent2); }
+.l-green  { color: var(--accent4); }
+.l-purple { color: var(--fn-col); }
+.l-yellow { color: var(--accent5); }
+.l-violet { color: var(--accent3); }
+.l-pink   { color: var(--accent6); }
+
+/* ── CODE ── */
+pre, code, .cb { font-family: 'JetBrains Mono', monospace; }
+.cb {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 13px 15px;
+  font-size: 11.5px;
+  line-height: 1.75;
+  overflow-x: auto;
+  white-space: pre;
+}
+.cb+.cb, .cb+.sublabel { margin-top: 8px; }
+.kw  { color: var(--kw); font-weight: 600; }
+.str { color: var(--str); }
+.cmt { color: var(--cmt); font-style: italic; }
+.tp  { color: var(--tp); }
+.fn  { color: var(--fn-col); }
+.num { color: var(--num); }
+.op  { color: #d946ef; }
+.tbl { color: var(--tbl); }
+
+/* ── TABLES ── */
+.rt { width:100%; border-collapse:collapse; font-size:11.5px; }
+.rt th {
+  font-family: 'JetBrains Mono', monospace; font-size:9.5px;
+  font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
+  color: var(--text-dim); text-align:left;
+  padding: 7px 10px; border-bottom: 1px solid var(--border);
+}
+.rt td {
+  padding: 6px 10px; border-bottom: 1px solid rgba(31,35,51,0.7);
+  vertical-align: top; color: var(--text-mid); line-height:1.5;
+}
+.rt td:first-child {
+  font-family: 'JetBrains Mono', monospace; font-size:11px;
+  color: var(--accent4); white-space:nowrap;
+}
+.rt tr:hover td { background: rgba(255,255,255,0.015); }
+.rt tr:last-child td { border-bottom: none; }
+
+/* ── LISTS ── */
+.il { list-style:none; }
+.il li {
+  display:flex; gap:9px; padding:5px 0;
+  font-size:12px; color:var(--text-mid);
+  border-bottom: 1px solid rgba(31,35,51,0.5);
+  align-items:flex-start;
+}
+.il li:last-child { border-bottom:none; }
+.il li::before {
+  content:'▸'; color:var(--accent); font-size:9px;
+  margin-top:4px; flex-shrink:0;
+}
+.il li strong {
+  font-family:'JetBrains Mono',monospace;
+  color:var(--text); font-size:11px; font-weight:600;
+}
+
+/* ── MISC ── */
+.sublabel {
+  font-family:'JetBrains Mono',monospace; font-size:9.5px;
+  font-weight:700; letter-spacing:2px; text-transform:uppercase;
+  color:var(--text-dim); margin-bottom:5px; margin-top:12px;
+}
+.note {
+  margin-top:10px; padding:9px 13px;
+  border-left:2px solid; background:rgba(255,255,255,0.018);
+  font-size:11px; font-family:'JetBrains Mono',monospace;
+  color:var(--text-dim); line-height:1.65;
+}
+.note.blue   { border-color:var(--accent); }
+.note.green  { border-color:var(--accent4); }
+.note.orange { border-color:var(--accent2); }
+.note.yellow { border-color:var(--accent5); }
+.note.purple { border-color:var(--fn-col); }
+
+.op-grid { display:grid; grid-template-columns:1fr 1fr; gap:3px; }
+.op-row  { display:flex; gap:8px; align-items:center; padding:5px 8px; background:var(--code-bg); border-radius:3px; font-size:11.5px; }
+.op-sym  { font-family:'JetBrains Mono',monospace; color:#d946ef; font-weight:600; min-width:80px; }
+.op-d    { color:var(--text-mid); font-size:11px; }
+
+.full-syn {
+  background:var(--code-bg); border:1px solid var(--accent3);
+  border-radius:4px; padding:16px 18px;
+  font-family:'JetBrains Mono',monospace; font-size:11.5px;
+  line-height:1.85; color:var(--text);
+}
+
+.prow { display:flex; align-items:center; gap:12px; padding:6px 10px; background:var(--code-bg); border-radius:3px; margin-bottom:3px; }
+.pn   { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-dim); min-width:22px; }
+.po   { font-family:'JetBrains Mono',monospace; font-size:11.5px; color:#d946ef; flex:1; }
+.pd   { font-size:11px; color:var(--text-dim); }
+
+@media(max-width:900px){
+  .g3,.g4{grid-template-columns:1fr 1fr;}
+  .span3,.span4{grid-column:span 2;}
+  .wrapper{padding:32px 24px 60px;}
+  .page-hero{padding:36px 24px 28px;}
+}
+@media(max-width:600px){
+  .g2,.g3,.g4{grid-template-columns:1fr;}
+  .span2,.span3,.span4{grid-column:span 1;}
+}
+</style>
+</head><body>
+<nav class="topnav">
+  <a class="nav-logo" href="index.html">My<span>SQL</span></a>
+  <div class="nav-links">
+    <a class="nav-link" href="index.html"><span class="nav-dot" style="background:#6b7280"></span>Índice</a>
+    <a class="nav-link" href="ddl.html"><span class="nav-dot" style="background:#00c8f8"></span>DDL</a>
+    <a class="nav-link active" href="dml.html"><span class="nav-dot" style="background:#ff5e3a"></span>DML</a>
+    <a class="nav-link" href="dql.html"><span class="nav-dot" style="background:#10b981"></span>DQL · Consultas</a>
+    <a class="nav-link" href="vdl.html"><span class="nav-dot" style="background:#c084fc"></span>VDL · Vistas</a>
+    <a class="nav-link" href="prog.html"><span class="nav-dot" style="background:#f59e0b"></span>Programación</a>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div>
+    <div class="hero-eyebrow">UD4 · Data Manipulation Language</div>
+    <div class="hero-title" style="color:var(--accent2)">DML</div>
+    <div class="hero-desc">Inserción, modificación y eliminación de datos. Control de transacciones y limitaciones de integridad.</div>
+    <div class="hero-tags">
+      <span class="htag" style="color:var(--accent2);border-color:rgba(255,94,58,.3);background:rgba(255,94,58,.05)">INSERT</span>
+      <span class="htag" style="color:var(--accent2);border-color:rgba(255,94,58,.3);background:rgba(255,94,58,.05)">UPDATE</span>
+      <span class="htag" style="color:var(--accent2);border-color:rgba(255,94,58,.3);background:rgba(255,94,58,.05)">DELETE</span>
+      <span class="htag" style="color:var(--accent2);border-color:rgba(255,94,58,.3);background:rgba(255,94,58,.05)">TRUNCATE</span>
+      <span class="htag" style="color:var(--accent2);border-color:rgba(255,94,58,.3);background:rgba(255,94,58,.05)">REPLACE</span>
+      <span class="htag" style="color:var(--accent2);border-color:rgba(255,94,58,.3);background:rgba(255,94,58,.05)">COMMIT / ROLLBACK</span>
+    </div>
+  </div>
+</div>
+
+<div class="wrapper">
+
+<!-- ── 1. INSERT ── -->
+<div class="section">
+  <div class="section-header"><span class="section-num">01</span><span class="section-title">INSERT</span><span class="section-line"></span><span class="section-src">UD4 §1.2</span></div>
+  <div class="g3">
+    <div class="card c-green">
+      <div class="card-label l-green">Sintaxis y formas básicas</div>
+      <div class="full-syn"><span class="kw">INSERT INTO</span> <span class="tbl">NombreTabla</span>
+  [(<span class="tbl">col1</span> [, <span class="tbl">col2</span>...])]
+<span class="kw">VALUES</span> (expr1 [, expr2...])
+       [, (expr1 [, expr2...])...];</div>
+      <div class="sublabel">Con lista de columnas</div>
+      <div class="cb"><span class="kw">INSERT INTO</span> <span class="tbl">departamentos</span>
+  (dep_no, dnombre, localidad)
+<span class="kw">VALUES</span> (<span class="num">50</span>, <span class="str">'MARKETING'</span>, <span class="str">'BILBAO'</span>);</div>
+      <div class="sublabel">Sin lista (todas las columnas en orden)</div>
+      <div class="cb"><span class="kw">INSERT INTO</span> <span class="tbl">socios</span>
+<span class="kw">VALUES</span> (<span class="num">1001</span>, <span class="str">'GARCIA'</span>, <span class="str">'911234567'</span>,
+        <span class="str">'2024-01-01'</span>, <span class="str">'C/Mayor 1'</span>, <span class="num">28001</span>);</div>
+      <div class="sublabel">Inserción múltiple</div>
+      <div class="cb"><span class="kw">INSERT INTO</span> <span class="tbl">tabla</span> (col1, col2)
+<span class="kw">VALUES</span> (<span class="num">1</span>, <span class="str">'A'</span>),
+       (<span class="num">2</span>, <span class="str">'B'</span>),
+       (<span class="num">3</span>, <span class="str">'C'</span>);</div>
+    </div>
+
+    <div class="card c-blue">
+      <div class="card-label l-blue">INSERT desde SELECT · LOAD DATA</div>
+      <div class="sublabel">Insertar resultado de una consulta</div>
+      <div class="cb"><span class="kw">INSERT INTO</span> <span class="tbl">empleados2</span>
+  (emp_no, apellido, oficio, dep_no)
+<span class="kw">SELECT</span>
+  emp_no, apellido, oficio, dep_no
+<span class="kw">FROM</span> <span class="tbl">empleados</span>
+<span class="kw">WHERE</span> dep_no <span class="op">=</span> <span class="num">10</span>;</div>
+      <div class="sublabel">Cargar desde fichero</div>
+      <div class="cb"><span class="kw">LOAD DATA INFILE</span> <span class="str">'datos.txt'</span>
+<span class="kw">INTO TABLE</span> <span class="tbl">socios</span>
+<span class="kw">FIELDS TERMINATED BY</span> <span class="str">';'</span>
+<span class="kw">LINES TERMINATED BY</span> <span class="str">'\n\r'</span>;
+
+<span class="cmt">-- Solo algunas columnas:</span>
+<span class="kw">LOAD DATA INFILE</span> <span class="str">'datos.txt'</span>
+<span class="kw">INTO TABLE</span> <span class="tbl">socios</span>
+  (socio_no, apellidos, telefono);</div>
+    </div>
+
+    <div class="card c-orange">
+      <div class="card-label l-orange">REPLACE</div>
+      <div class="cb"><span class="kw">REPLACE</span> [<span class="kw">INTO</span>] <span class="tbl">tabla</span>
+  [(<span class="tbl">col1</span>, <span class="tbl">col2</span>...)]
+<span class="kw">VALUES</span> (val1, val2...);</div>
+      <div class="note orange">Funciona como INSERT, pero si la clave primaria ya existe, ELIMINA el registro anterior y REEMPLAZA con el nuevo.</div>
+      <div class="sublabel">Ejemplo</div>
+      <div class="cb"><span class="kw">REPLACE INTO</span> <span class="tbl">socios</span>
+  (socio_no, apellidos, telefono,
+   direccion, codigo_postal)
+<span class="kw">VALUES</span> (<span class="num">1005</span>, <span class="str">'PEÑA'</span>, <span class="str">'918515256'</span>,
+        <span class="str">'C. ANCHA 31'</span>, <span class="num">28431</span>);</div>
+      <div class="sublabel">Consideraciones INSERT</div>
+      <ul class="il">
+        <li>Columnas omitidas reciben <strong>NULL</strong> o su <strong>DEFAULT</strong></li>
+        <li>Si una col es <strong>NOT NULL</strong> sin DEFAULT y se omite → error</li>
+        <li>Los valores deben corresponder posicionalmente con las columnas</li>
+        <li>Se puede usar cualquier expresión como valor</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ── 2. UPDATE ── -->
+<div class="section">
+  <div class="section-header"><span class="section-num">02</span><span class="section-title">UPDATE</span><span class="section-line"></span><span class="section-src">UD4 §1.3</span></div>
+  <div class="g2">
+    <div class="card c-yellow">
+      <div class="card-label l-yellow">Sintaxis</div>
+      <div class="full-syn"><span class="kw">UPDATE</span> <span class="tbl">NombreTabla</span>
+<span class="kw">SET</span>    col1 <span class="op">=</span> expr1
+       [, col2 <span class="op">=</span> expr2...]
+[<span class="kw">WHERE</span>  condicion];</div>
+      <div class="note yellow">⚠ Sin WHERE se actualizan TODAS las filas de la tabla.</div>
+    </div>
+    <div class="card c-orange">
+      <div class="card-label l-orange">Ejemplos</div>
+      <div class="sublabel">Modificar una columna con condición</div>
+      <div class="cb"><span class="kw">UPDATE</span> <span class="tbl">empleados</span>
+<span class="kw">SET</span>    salario <span class="op">=</span> salario <span class="op">*</span> <span class="num">1.1</span>
+<span class="kw">WHERE</span>  oficio <span class="op">=</span> <span class="str">'VENDEDOR'</span>;</div>
+      <div class="sublabel">Varias columnas a la vez</div>
+      <div class="cb"><span class="kw">UPDATE</span> <span class="tbl">empleados</span>
+<span class="kw">SET</span>    salario <span class="op">=</span> <span class="num">3000</span>,
+       dep_no  <span class="op">=</span> <span class="num">20</span>
+<span class="kw">WHERE</span>  emp_no  <span class="op">=</span> <span class="num">7369</span>;</div>
+      <div class="sublabel">UPDATE con subconsulta</div>
+      <div class="cb"><span class="kw">UPDATE</span> <span class="tbl">empleados</span>
+<span class="kw">SET</span>    comision <span class="op">=</span> comision <span class="op">+</span> <span class="num">500</span>
+<span class="kw">WHERE</span>  dep_no <span class="op">=</span>
+  (<span class="kw">SELECT</span> dep_no
+   <span class="kw">FROM</span>   <span class="tbl">departamentos</span>
+   <span class="kw">WHERE</span>  dnombre <span class="op">=</span> <span class="str">'VENTAS'</span>);</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 3. DELETE / TRUNCATE ── -->
+<div class="section">
+  <div class="section-header"><span class="section-num">03</span><span class="section-title">DELETE · TRUNCATE</span><span class="section-line"></span><span class="section-src">UD4 §1.4</span></div>
+  <div class="g3">
+    <div class="card c-orange">
+      <div class="card-label l-orange">DELETE</div>
+      <div class="full-syn"><span class="kw">DELETE FROM</span> <span class="tbl">NombreTabla</span>
+[<span class="kw">WHERE</span> condicion];</div>
+      <div class="note orange">⚠ Sin WHERE elimina TODAS las filas. Se puede deshacer con ROLLBACK si hay transacción abierta.</div>
+      <div class="sublabel">Ejemplos</div>
+      <div class="cb"><span class="kw">DELETE FROM</span> <span class="tbl">socios</span>
+<span class="kw">WHERE</span> socio_no <span class="op">=</span> <span class="num">1002</span>;</div>
+      <div class="cb"><span class="cmt">-- Borrar con subconsulta</span>
+<span class="kw">DELETE FROM</span> <span class="tbl">departamentos</span>
+<span class="kw">WHERE</span> dep_no <span class="kw">NOT IN</span> (
+  <span class="kw">SELECT DISTINCT</span> dep_no
+  <span class="kw">FROM</span> <span class="tbl">empleados</span>);</div>
+      <div class="cb"><span class="cmt">-- DELETE con EXISTS</span>
+<span class="kw">DELETE FROM</span> <span class="tbl">departamentos</span>
+<span class="kw">WHERE NOT EXISTS</span> (
+  <span class="kw">SELECT</span> <span class="op">*</span>
+  <span class="kw">FROM</span>   <span class="tbl">empleados</span>
+  <span class="kw">WHERE</span>
+    empleados.dep_no
+    <span class="op">=</span> departamentos.dep_no);</div>
+    </div>
+    <div class="card c-yellow">
+      <div class="card-label l-yellow">TRUNCATE</div>
+      <div class="full-syn"><span class="kw">TRUNCATE</span> [<span class="kw">TABLE</span>] <span class="tbl">tabla</span>;</div>
+      <div class="note yellow">Vacía completamente la tabla. Equivale a DROP + CREATE. Mucho más rápido que DELETE sin WHERE en tablas grandes.</div>
+      <div class="sublabel">Diferencias DELETE vs TRUNCATE</div>
+      <table class="rt" style="margin-top:6px">
+        <thead><tr><th></th><th>DELETE</th><th>TRUNCATE</th></tr></thead>
+        <tbody>
+          <tr><td>WHERE</td><td>✓ admite</td><td>✗ no admite</td></tr>
+          <tr><td>ROLLBACK</td><td>✓ posible</td><td>✗ no posible</td></tr>
+          <tr><td>AUTO_INCREMENT</td><td>Conserva el contador</td><td>Reinicia a 1</td></tr>
+          <tr><td>Triggers</td><td>Los dispara</td><td>No los dispara</td></tr>
+          <tr><td>Velocidad</td><td>Lenta (fila a fila)</td><td>Muy rápida</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card c-blue">
+      <div class="card-label l-blue">Limitaciones de Integridad</div>
+      <ul class="il">
+        <li><strong>PRIMARY KEY</strong> Valor no repetido, nunca NULL. Identifica cada fila.</li>
+        <li><strong>FOREIGN KEY</strong> El valor debe existir en la tabla referenciada (o ser NULL). Puede bloquear DELETE/UPDATE.</li>
+        <li><strong>NOT NULL</strong> El campo no puede quedar vacío en INSERT/UPDATE.</li>
+        <li><strong>UNIQUE</strong> Sin duplicados (admite NULL; puede haber varios NULL).</li>
+        <li><strong>CHECK</strong> El valor debe satisfacer la expresión definida.</li>
+      </ul>
+      <div class="note blue">Borrar un padre con hijos referenciados → ERROR 1217 (FK constraint fails) salvo que esté definido ON DELETE CASCADE/SET NULL.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 4. TRANSACCIONES ── -->
+<div class="section">
+  <div class="section-header"><span class="section-num">04</span><span class="section-title">Control de Transacciones (TCL)</span><span class="section-line"></span><span class="section-src">UD4 §2</span></div>
+  <div class="g2">
+    <div class="card c-purple">
+      <div class="card-label l-purple">Sintaxis TCL</div>
+      <div class="cb"><span class="kw">START TRANSACTION</span>;   <span class="cmt">-- también: BEGIN</span>
+
+<span class="cmt">-- ... sentencias DML ...</span>
+<span class="kw">INSERT INTO</span> <span class="tbl">cuenta</span> <span class="kw">VALUES</span> ...;
+<span class="kw">UPDATE</span> <span class="tbl">cuenta</span> <span class="kw">SET</span> saldo <span class="op">=</span> saldo <span class="op">-</span> <span class="num">100</span> ...;
+
+<span class="kw">COMMIT</span>;    <span class="cmt">-- Confirma y hace permanentes los cambios</span>
+<span class="cmt">-- ó</span>
+<span class="kw">ROLLBACK</span>;  <span class="cmt">-- Deshace todo desde el último START</span></div>
+      <div class="sublabel">Autocommit</div>
+      <div class="cb"><span class="kw">SET</span> autocommit <span class="op">=</span> <span class="num">0</span>;  <span class="cmt">-- modo manual (necesita COMMIT)</span>
+<span class="kw">SET</span> autocommit <span class="op">=</span> <span class="num">1</span>;  <span class="cmt">-- por defecto en MySQL</span>
+<span class="kw">SELECT</span> @@autocommit; <span class="cmt">-- ver valor actual</span></div>
+      <div class="sublabel">Savepoints</div>
+      <div class="cb"><span class="kw">SAVEPOINT</span> punto1;
+<span class="cmt">-- ... más operaciones ...</span>
+<span class="kw">ROLLBACK TO SAVEPOINT</span> punto1;
+<span class="kw">RELEASE SAVEPOINT</span>    punto1;</div>
+    </div>
+    <div class="card c-blue">
+      <div class="card-label l-blue">Comportamiento del Autocommit</div>
+      <ul class="il">
+        <li><strong>AUTOCOMMIT=1</strong> (defecto): cada sentencia es atómica y permanente. ROLLBACK no tiene efecto.</li>
+        <li><strong>AUTOCOMMIT=0</strong>: los cambios DML son temporales hasta COMMIT o ROLLBACK.</li>
+        <li><strong>START TRANSACTION</strong>: desactiva autocommit implícitamente para esa serie de sentencias.</li>
+        <li><strong>DDL (CREATE, ALTER, DROP…)</strong>: provoca un COMMIT automático e implícito.</li>
+        <li><strong>Cierre de sesión sin COMMIT</strong>: MySQL hace ROLLBACK automático.</li>
+      </ul>
+      <div class="note blue">Los cambios no se graban en disco hasta ejecutar COMMIT. ROLLBACK deshace todo hasta el último COMMIT o START TRANSACTION.</div>
+    </div>
+  </div>
+</div>
+
+</div>
+</body></html>

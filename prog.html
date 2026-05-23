@@ -1,0 +1,823 @@
+<!DOCTYPE html><html lang="es"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Programación — MySQL Cheatsheet</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0d12;
+  --surface: #11141c;
+  --surface2: #181c27;
+  --border: #1f2333;
+  --border2: #2a3045;
+  --accent: #00c8f8;
+  --accent2: #ff5e3a;
+  --accent3: #6d28d9;
+  --accent4: #10b981;
+  --accent5: #f59e0b;
+  --accent6: #ec4899;
+  --text: #dde4f0;
+  --text-dim: #4a5568;
+  --text-mid: #8896aa;
+  --code-bg: #090b10;
+  --kw: #00c8f8;
+  --str: #10b981;
+  --cmt: #3d4d63;
+  --tp: #f59e0b;
+  --fn-col: #c084fc;
+  --num: #fb923c;
+  --tbl: #fbbf24;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── NAV ── */
+.topnav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(11,13,18,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: 52px;
+}
+.nav-logo {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  letter-spacing: -0.5px;
+  padding-right: 28px;
+  border-right: 1px solid var(--border2);
+  margin-right: 8px;
+  white-space: nowrap;
+}
+.nav-logo span { color: var(--accent); }
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav-links::-webkit-scrollbar { display: none; }
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 3px;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-mid);
+  letter-spacing: 0.3px;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.nav-link:hover { color: #fff; background: var(--surface2); }
+.nav-link.active { color: #fff; background: var(--surface2); }
+.nav-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ── PAGE HERO ── */
+.page-hero {
+  padding: 52px 48px 40px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-end;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+.hero-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+}
+.hero-title {
+  font-size: clamp(40px, 5vw, 72px);
+  font-weight: 800;
+  letter-spacing: -2px;
+  line-height: 0.95;
+  color: #fff;
+}
+.hero-title .accent { color: var(--accent); }
+.hero-desc {
+  font-size: 13px;
+  color: var(--text-mid);
+  margin-top: 14px;
+  font-family: 'JetBrains Mono', monospace;
+  max-width: 540px;
+  line-height: 1.7;
+}
+.hero-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+.htag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 2px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border: 1px solid;
+}
+
+/* ── WRAPPER ── */
+.wrapper { max-width: 1400px; margin: 0 auto; padding: 40px 48px 80px; }
+.section { margin-bottom: 48px; }
+.section-header {
+  display: flex; align-items: center; gap: 14px; margin-bottom: 18px;
+}
+.section-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; color: var(--text-dim); min-width: 24px;
+}
+.section-title {
+  font-size: 11px; font-weight: 700; letter-spacing: 2.5px;
+  text-transform: uppercase; color: #fff;
+}
+.section-line { flex:1; height:1px; background:var(--border); }
+.section-src {
+  font-family: 'JetBrains Mono', monospace; font-size: 10px;
+  color: var(--text-dim); padding: 2px 8px;
+  border: 1px solid var(--border); border-radius: 2px;
+}
+
+/* ── GRIDS ── */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.g4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; }
+.span2 { grid-column: span 2; }
+.span3 { grid-column: span 3; }
+.span4 { grid-column: span 4; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 18px;
+  position: relative; overflow: hidden;
+}
+.card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+}
+.c-blue::before   { background: var(--accent); }
+.c-orange::before { background: var(--accent2); }
+.c-green::before  { background: var(--accent4); }
+.c-purple::before { background: var(--fn-col); }
+.c-yellow::before { background: var(--accent5); }
+.c-violet::before { background: var(--accent3); }
+.c-pink::before   { background: var(--accent6); }
+
+.card-label {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.l-blue   { color: var(--accent); }
+.l-orange { color: var(--accent2); }
+.l-green  { color: var(--accent4); }
+.l-purple { color: var(--fn-col); }
+.l-yellow { color: var(--accent5); }
+.l-violet { color: var(--accent3); }
+.l-pink   { color: var(--accent6); }
+
+/* ── CODE ── */
+pre, code, .cb { font-family: 'JetBrains Mono', monospace; }
+.cb {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 13px 15px;
+  font-size: 11.5px;
+  line-height: 1.75;
+  overflow-x: auto;
+  white-space: pre;
+}
+.cb+.cb, .cb+.sublabel { margin-top: 8px; }
+.kw  { color: var(--kw); font-weight: 600; }
+.str { color: var(--str); }
+.cmt { color: var(--cmt); font-style: italic; }
+.tp  { color: var(--tp); }
+.fn  { color: var(--fn-col); }
+.num { color: var(--num); }
+.op  { color: #d946ef; }
+.tbl { color: var(--tbl); }
+
+/* ── TABLES ── */
+.rt { width:100%; border-collapse:collapse; font-size:11.5px; }
+.rt th {
+  font-family: 'JetBrains Mono', monospace; font-size:9.5px;
+  font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
+  color: var(--text-dim); text-align:left;
+  padding: 7px 10px; border-bottom: 1px solid var(--border);
+}
+.rt td {
+  padding: 6px 10px; border-bottom: 1px solid rgba(31,35,51,0.7);
+  vertical-align: top; color: var(--text-mid); line-height:1.5;
+}
+.rt td:first-child {
+  font-family: 'JetBrains Mono', monospace; font-size:11px;
+  color: var(--accent4); white-space:nowrap;
+}
+.rt tr:hover td { background: rgba(255,255,255,0.015); }
+.rt tr:last-child td { border-bottom: none; }
+
+/* ── LISTS ── */
+.il { list-style:none; }
+.il li {
+  display:flex; gap:9px; padding:5px 0;
+  font-size:12px; color:var(--text-mid);
+  border-bottom: 1px solid rgba(31,35,51,0.5);
+  align-items:flex-start;
+}
+.il li:last-child { border-bottom:none; }
+.il li::before {
+  content:'▸'; color:var(--accent); font-size:9px;
+  margin-top:4px; flex-shrink:0;
+}
+.il li strong {
+  font-family:'JetBrains Mono',monospace;
+  color:var(--text); font-size:11px; font-weight:600;
+}
+
+/* ── MISC ── */
+.sublabel {
+  font-family:'JetBrains Mono',monospace; font-size:9.5px;
+  font-weight:700; letter-spacing:2px; text-transform:uppercase;
+  color:var(--text-dim); margin-bottom:5px; margin-top:12px;
+}
+.note {
+  margin-top:10px; padding:9px 13px;
+  border-left:2px solid; background:rgba(255,255,255,0.018);
+  font-size:11px; font-family:'JetBrains Mono',monospace;
+  color:var(--text-dim); line-height:1.65;
+}
+.note.blue   { border-color:var(--accent); }
+.note.green  { border-color:var(--accent4); }
+.note.orange { border-color:var(--accent2); }
+.note.yellow { border-color:var(--accent5); }
+.note.purple { border-color:var(--fn-col); }
+
+.op-grid { display:grid; grid-template-columns:1fr 1fr; gap:3px; }
+.op-row  { display:flex; gap:8px; align-items:center; padding:5px 8px; background:var(--code-bg); border-radius:3px; font-size:11.5px; }
+.op-sym  { font-family:'JetBrains Mono',monospace; color:#d946ef; font-weight:600; min-width:80px; }
+.op-d    { color:var(--text-mid); font-size:11px; }
+
+.full-syn {
+  background:var(--code-bg); border:1px solid var(--accent3);
+  border-radius:4px; padding:16px 18px;
+  font-family:'JetBrains Mono',monospace; font-size:11.5px;
+  line-height:1.85; color:var(--text);
+}
+
+.prow { display:flex; align-items:center; gap:12px; padding:6px 10px; background:var(--code-bg); border-radius:3px; margin-bottom:3px; }
+.pn   { font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-dim); min-width:22px; }
+.po   { font-family:'JetBrains Mono',monospace; font-size:11.5px; color:#d946ef; flex:1; }
+.pd   { font-size:11px; color:var(--text-dim); }
+
+@media(max-width:900px){
+  .g3,.g4{grid-template-columns:1fr 1fr;}
+  .span3,.span4{grid-column:span 2;}
+  .wrapper{padding:32px 24px 60px;}
+  .page-hero{padding:36px 24px 28px;}
+}
+@media(max-width:600px){
+  .g2,.g3,.g4{grid-template-columns:1fr;}
+  .span2,.span3,.span4{grid-column:span 1;}
+}
+</style>
+</head><body>
+<nav class="topnav">
+  <a class="nav-logo" href="index.html">My<span>SQL</span></a>
+  <div class="nav-links">
+    <a class="nav-link" href="index.html"><span class="nav-dot" style="background:#6b7280"></span>Índice</a>
+    <a class="nav-link" href="ddl.html"><span class="nav-dot" style="background:#00c8f8"></span>DDL</a>
+    <a class="nav-link" href="dml.html"><span class="nav-dot" style="background:#ff5e3a"></span>DML</a>
+    <a class="nav-link" href="dql.html"><span class="nav-dot" style="background:#10b981"></span>DQL · Consultas</a>
+    <a class="nav-link" href="vdl.html"><span class="nav-dot" style="background:#c084fc"></span>VDL · Vistas</a>
+    <a class="nav-link active" href="prog.html"><span class="nav-dot" style="background:#f59e0b"></span>Programación</a>
+  </div>
+</nav>
+
+<div class="page-hero">
+  <div>
+    <div class="hero-eyebrow">UD6 · Programación de Bases de Datos</div>
+    <div class="hero-title" style="color:var(--accent5)">Prog.</div>
+    <div class="hero-desc">Stored programs: variables, estructuras de control, procedimientos, funciones, cursores, triggers, eventos y manejo de errores.</div>
+    <div class="hero-tags">
+      <span class="htag" style="color:var(--accent5);border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.05)">Procedimientos</span>
+      <span class="htag" style="color:var(--accent5);border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.05)">Funciones</span>
+      <span class="htag" style="color:var(--accent5);border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.05)">Cursores</span>
+      <span class="htag" style="color:var(--accent5);border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.05)">Triggers</span>
+      <span class="htag" style="color:var(--accent5);border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.05)">Eventos</span>
+      <span class="htag" style="color:var(--accent5);border-color:rgba(245,158,11,.3);background:rgba(245,158,11,.05)">Errores</span>
+    </div>
+  </div>
+</div>
+
+<div class="wrapper">
+
+<!-- ── 1. VARIABLES ── -->
+<div class="section">
+  <div class="section-header"><span class="section-num">01</span><span class="section-title">Variables y Estructuras de Control</span><span class="section-line"></span><span class="section-src">UD6 §1.3</span></div>
+  <div class="g3">
+    <div class="card c-yellow">
+      <div class="card-label l-yellow">Variables</div>
+      <div class="sublabel">Locales (dentro de bloques BEGIN…END)</div>
+      <div class="cb"><span class="cmt">-- Declarar (antes del código)</span>
+<span class="kw">DECLARE</span> v1, v2  <span class="tp">INT</span>;
+<span class="kw">DECLARE</span> v_nom   <span class="tp">VARCHAR(30)</span>;
+<span class="kw">DECLARE</span> v_fec   <span class="tp">DATE</span>
+  <span class="kw">DEFAULT</span> <span class="fn">CURRENT_DATE</span>;
+<span class="kw">DECLARE</span> v_flag  <span class="tp">BOOLEAN</span>
+  <span class="kw">DEFAULT</span> <span class="kw">FALSE</span>;
+
+<span class="cmt">-- Asignar con SET</span>
+<span class="kw">SET</span> v1    <span class="op">=</span> <span class="num">100</span>;
+<span class="kw">SET</span> v_nom <span class="op">=</span> <span class="str">'Ana'</span>;
+
+<span class="cmt">-- Asignar desde SELECT</span>
+<span class="kw">SELECT</span> apellido
+  <span class="kw">INTO</span> v_nom
+<span class="kw">FROM</span>   <span class="tbl">empleados</span>
+<span class="kw">WHERE</span>  emp_no <span class="op">=</span> <span class="num">7369</span>;</div>
+      <div class="sublabel">De sesión (globales con @)</div>
+      <div class="cb"><span class="kw">SET</span> @v1 <span class="op">=</span> <span class="num">20</span>;
+<span class="kw">SELECT</span> @v1;
+<span class="cmt">-- accesible en toda la sesión</span></div>
+    </div>
+
+    <div class="card c-blue">
+      <div class="card-label l-blue">IF · ELSEIF · ELSE</div>
+      <div class="cb"><span class="kw">IF</span> condicion1 <span class="kw">THEN</span>
+    instrucciones;
+[<span class="kw">ELSEIF</span> condicion2 <span class="kw">THEN</span>
+    instrucciones;]
+[<span class="kw">ELSE</span>
+    instrucciones;]
+<span class="kw">END IF</span>;</div>
+      <div class="sublabel">Ejemplo</div>
+      <div class="cb"><span class="kw">IF</span> v_edad <span class="op">&lt;=</span> <span class="num">12</span> <span class="kw">THEN</span>
+  <span class="kw">SELECT</span> <span class="str">'Niño'</span>;
+<span class="kw">ELSEIF</span> v_edad <span class="op">&lt;=</span> <span class="num">30</span> <span class="kw">THEN</span>
+  <span class="kw">SELECT</span> <span class="str">'Joven'</span>;
+<span class="kw">ELSE</span>
+  <span class="kw">SELECT</span> <span class="str">'Adulto'</span>;
+<span class="kw">END IF</span>;</div>
+      <div class="card-label l-blue" style="margin-top:14px">CASE</div>
+      <div class="cb"><span class="cmt">-- Por expresión:</span>
+<span class="kw">CASE</span> v_pago
+  <span class="kw">WHEN</span> <span class="str">'metalico'</span> <span class="kw">THEN</span> ...;
+  <span class="kw">WHEN</span> <span class="str">'tarjeta'</span>  <span class="kw">THEN</span> ...;
+  [<span class="kw">ELSE</span>            ...;]
+<span class="kw">END CASE</span>;
+
+<span class="cmt">-- Por condición:</span>
+<span class="kw">CASE</span>
+  <span class="kw">WHEN</span> v_edad <span class="op">&lt;=</span><span class="num">12</span> <span class="kw">THEN</span> ...;
+  <span class="kw">WHEN</span> v_edad <span class="op">&lt;=</span><span class="num">30</span> <span class="kw">THEN</span> ...;
+  [<span class="kw">ELSE</span>              ...;]
+<span class="kw">END CASE</span>;</div>
+    </div>
+
+    <div class="card c-orange">
+      <div class="card-label l-orange">Bucles</div>
+      <div class="sublabel">LOOP (salida con LEAVE)</div>
+      <div class="cb">[etiqueta:] <span class="kw">LOOP</span>
+    instrucciones;
+    <span class="kw">IF</span> cond <span class="kw">THEN</span>
+      <span class="kw">LEAVE</span> etiqueta;
+    <span class="kw">END IF</span>;
+<span class="kw">END LOOP</span> [etiqueta];
+<span class="cmt">-- ITERATE etiqueta → siguiente iter.</span></div>
+      <div class="sublabel">WHILE</div>
+      <div class="cb">[etiq:] <span class="kw">WHILE</span> condicion <span class="kw">DO</span>
+    instrucciones;
+<span class="kw">END WHILE</span> [etiq];</div>
+      <div class="sublabel">REPEAT … UNTIL</div>
+      <div class="cb">[etiq:] <span class="kw">REPEAT</span>
+    instrucciones;
+<span class="kw">UNTIL</span> condicion
+<span class="kw">END REPEAT</span> [etiq];</div>
+      <div class="sublabel">Estructura de bloque</div>
+      <div class="cb">[etiqueta:] <span class="kw">BEGIN</span>
+  <span class="cmt">-- 1. DECLARE variables</span>
+  <span class="cmt">-- 2. DECLARE cursores</span>
+  <span class="cmt">-- 3. DECLARE handlers</span>
+  <span class="cmt">-- 4. Código</span>
+<span class="kw">END</span> [etiqueta];
+<span class="cmt">-- LEAVE etiqueta → abandona el bloque</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 2. PROCEDIMIENTOS ── -->
+<div class="section">
+  <div class="section-header"><span class="section-num">02</span><span class="section-title">Procedimientos Almacenados</span><span class="section-line"></span><span class="section-src">UD6 §2</span></div>
+  <div class="g2">
+    <div class="card c-yellow">
+      <div class="card-label l-yellow">Crear · Llamar · Borrar</div>
+      <div class="cb"><span class="kw">DELIMITER</span> $$
+
+<span class="kw">DROP PROCEDURE IF EXISTS</span> mi_proc $$
+<span class="kw">CREATE PROCEDURE</span> <span class="fn">mi_proc</span> (
+    <span class="kw">IN</span>    p_dep   <span class="tp">INT</span>,
+    <span class="kw">OUT</span>   p_total <span class="tp">INT</span>,
+    <span class="kw">INOUT</span> p_val   <span class="tp">DECIMAL(7,2)</span>
+)
+<span class="kw">BEGIN</span>
+    <span class="kw">DECLARE</span> v_aux <span class="tp">INT</span> <span class="kw">DEFAULT</span> <span class="num">0</span>;
+
+    <span class="kw">SELECT</span> <span class="fn">COUNT</span>(<span class="op">*</span>)
+      <span class="kw">INTO</span> p_total
+    <span class="kw">FROM</span>   <span class="tbl">empleados</span>
+    <span class="kw">WHERE</span>  dep_no <span class="op">=</span> p_dep;
+
+    <span class="kw">SET</span> p_val <span class="op">=</span> p_val <span class="op">*</span> <span class="num">2</span>;
+<span class="kw">END</span>$$
+
+<span class="kw">DELIMITER</span> ;
+
+<span class="cmt">-- Llamar</span>
+<span class="kw">CALL</span> <span class="fn">mi_proc</span>(<span class="num">10</span>, @total, @valor);
+<span class="kw">SELECT</span> @total, @valor;
+
+<span class="cmt">-- Borrar</span>
+<span class="kw">DROP PROCEDURE IF EXISTS</span> mi_proc;</div>
+    </div>
+    <div class="card c-blue">
+      <div class="card-label l-blue">Tipos de Parámetros</div>
+      <ul class="il">
+        <li><strong>IN</strong> Paso por valor. El proc trabaja con una copia. No modifica el argumento original. Es el modo por defecto.</li>
+        <li><strong>OUT</strong> Paso por referencia. Empieza como NULL dentro del proc. Devuelve el valor calculado al llamador.</li>
+        <li><strong>INOUT</strong> Combina IN y OUT: el proc recibe el valor inicial y puede modificarlo; el cambio se refleja en el argumento.</li>
+      </ul>
+      <div class="sublabel">Consultar procedimientos</div>
+      <div class="cb"><span class="kw">SHOW PROCEDURE STATUS</span>
+<span class="kw">WHERE</span> db <span class="op">=</span> <span class="str">'mi_bd'</span>;
+
+<span class="kw">SELECT</span> routine_name,
+       routine_definition
+<span class="kw">FROM</span>   information_schema.routines
+<span class="kw">WHERE</span>  routine_schema <span class="op">=</span> <span class="str">'mi_bd'</span>
+  <span class="kw">AND</span>  routine_type  <span class="op">=</span> <span class="str">'PROCEDURE'</span>;</div>
+      <div class="sublabel">SQL Dinámico dentro de Procedimiento</div>
+      <div class="cb"><span class="kw">SET</span> @sql <span class="op">=</span>
+  <span class="fn">CONCAT</span>(<span class="str">'SELECT * FROM '</span>,
+          p_tabla);
+<span class="kw">PREPARE</span> stmt <span class="kw">FROM</span> @sql;
+<span class="kw">EXECUTE</span> stmt;
+<span class="kw">DEALLOCATE PREPARE</span> stmt;</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 3. FUNCIONES ── -->
+<div class="section">
+  <div class="section-header"><span class="section-num">03</span><span class="section-title">Funciones Almacenadas</span><span class="section-line"></span><span class="section-src">UD6 §5</span></div>
+  <div class="g2">
+    <div class="card c-green">
+      <div class="card-label l-green">Crear · Usar · Borrar</div>
+      <div class="cb"><span class="kw">DELIMITER</span> $$
+<span class="kw">DROP FUNCTION IF EXISTS</span> pesetas_a_euros $$
+<span class="kw">CREATE FUNCTION</span>
+  <span class="fn">pesetas_a_euros</span> (
+    p_pesetas <span class="tp">DECIMAL(12,2)</span>
+  )
+<span class="kw">RETURNS DECIMAL(10,2)</span>
+<span class="kw">DETERMINISTIC</span>
+<span class="kw">READS SQL DATA</span>
+<span class="kw">BEGIN</span>
+    <span class="kw">RETURN</span>
+      (p_pesetas <span class="op">/</span> <span class="num">166.386</span>);
+<span class="kw">END</span>$$
+<span class="kw">DELIMITER</span> ;
+
+<span class="cmt">-- Usar en SQL como función nativa</span>
+<span class="kw">SELECT</span> <span class="fn">pesetas_a_euros</span>(<span class="num">10000</span>);
+
+<span class="kw">SELECT</span> apellido,
+  <span class="fn">pesetas_a_euros</span>(salario) euros
+<span class="kw">FROM</span>   <span class="tbl">empleados</span>;
+
+<span class="cmt">-- Borrar</span>
+<span class="kw">DROP FUNCTION IF EXISTS</span>
+  pesetas_a_euros;</div>
+    </div>
+    <div class="card c-blue">
+      <div class="card-label l-blue">Función vs Procedimiento · Opciones</div>
+      <table class="rt">
+        <thead><tr><th></th><th>FUNCTION</th><th>PROCEDURE</th></tr></thead>
+        <tbody>
+          <tr><td>Devuelve</td><td>1 valor (RETURN)</td><td>OUT / INOUT params</td></tr>
+          <tr><td>Uso en SQL</td><td>✓ SELECT, WHERE…</td><td>Solo con CALL</td></tr>
+          <tr><td>Parámetros</td><td>Solo IN (implícito)</td><td>IN / OUT / INOUT</td></tr>
+          <tr><td>RETURNS</td><td>Obligatorio</td><td>No aplica</td></tr>
+        </tbody>
+      </table>
+      <div class="sublabel" style="margin-top:14px">Modificadores de comportamiento</div>
+      <ul class="il">
+        <li><strong>DETERMINISTIC</strong> Misma entrada → misma salida siempre</li>
+        <li><strong>NOT DETERMINISTIC</strong> El resultado puede variar (RAND, NOW…)</li>
+        <li><strong>READS SQL DATA</strong> Solo lee datos, no los modifica</li>
+        <li><strong>MODIFIES SQL DATA</strong> Puede insertar/modificar/borrar</li>
+        <li><strong>NO SQL</strong> No contiene sentencias SQL</li>
+        <li><strong>CONTAINS SQL</strong> Contiene SQL pero no lee ni escribe tablas</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ── 4. CURSORES ── -->
+<div class="section">
+  <div class="section-header"><span class="section-num">04</span><span class="section-title">Cursores</span><span class="section-line"></span><span class="section-src">UD6 §3</span></div>
+  <div class="g2">
+    <div class="card c-orange">
+      <div class="card-label l-orange">Ciclo Completo de un Cursor</div>
+      <div class="cb"><span class="kw">DELIMITER</span> $$
+<span class="kw">CREATE PROCEDURE</span> <span class="fn">proc_cursor</span>()
+<span class="kw">BEGIN</span>
+  <span class="cmt">-- 1. Variables</span>
+  <span class="kw">DECLARE</span> v_id    <span class="tp">INT</span>;
+  <span class="kw">DECLARE</span> v_nom   <span class="tp">VARCHAR(30)</span>;
+  <span class="kw">DECLARE</span> fin     <span class="tp">BOOLEAN</span>
+    <span class="kw">DEFAULT</span> <span class="kw">FALSE</span>;
+
+  <span class="cmt">-- 2. Cursor (tras variables)</span>
+  <span class="kw">DECLARE</span> c_cur <span class="kw">CURSOR FOR</span>
+    <span class="kw">SELECT</span> id, alumno
+    <span class="kw">FROM</span>   <span class="tbl">alumnos</span>
+    <span class="kw">WHERE</span>  id <span class="op">&lt;=</span> <span class="num">2</span>;
+
+  <span class="cmt">-- 3. Handler NOT FOUND</span>
+  <span class="kw">DECLARE CONTINUE HANDLER FOR</span>
+    <span class="kw">NOT FOUND SET</span> fin <span class="op">=</span> <span class="kw">TRUE</span>;
+
+  <span class="cmt">-- 4. Abrir</span>
+  <span class="kw">OPEN</span> c_cur;
+
+  <span class="cmt">-- 5. Leer en bucle</span>
+  loop_c: <span class="kw">LOOP</span>
+    <span class="kw">FETCH</span> c_cur
+      <span class="kw">INTO</span> v_id, v_nom;
+    <span class="kw">IF</span> fin <span class="kw">THEN</span>
+      <span class="kw">LEAVE</span> loop_c;
+    <span class="kw">END IF</span>;
+    <span class="kw">SELECT</span> v_id, v_nom; <span class="cmt">-- proceso</span>
+  <span class="kw">END LOOP</span> loop_c;
+
+  <span class="cmt">-- 6. Cerrar</span>
+  <span class="kw">CLOSE</span> c_cur;
+<span class="kw">END</span>$$
+<span class="kw">DELIMITER</span> ;</div>
+    </div>
+    <div class="card c-yellow">
+      <div class="card-label l-yellow">Sentencias y Reglas</div>
+      <table class="rt">
+        <thead><tr><th>Sentencia</th><th>Función</th></tr></thead>
+        <tbody>
+          <tr><td>DECLARE c CURSOR FOR select</td><td>Define el cursor. Declarar DESPUÉS de variables.</td></tr>
+          <tr><td>OPEN c</td><td>Ejecuta el SELECT y carga filas en memoria</td></tr>
+          <tr><td>FETCH c INTO v1, v2…</td><td>Lee la siguiente fila y avanza el puntero</td></tr>
+          <tr><td>CLOSE c</td><td>Cierra y libera memoria</td></tr>
+        </tbody>
+      </table>
+      <div class="note yellow">Orden obligatorio dentro del bloque:<br>1. DECLARE variables<br>2. DECLARE cursores<br>3. DECLARE handlers<br>4. Código del procedimiento</div>
+      <div class="sublabel">Cursores anidados</div>
+      <div class="cb"><span class="cmt">-- Cada cursor necesita su propio handler</span>
+<span class="kw">DECLARE</span> fin1 <span class="tp">BOOLEAN</span>
+  <span class="kw">DEFAULT</span> <span class="kw">FALSE</span>;
+<span class="kw">DECLARE</span> fin2 <span class="tp">BOOLEAN</span>
+  <span class="kw">DEFAULT</span> <span class="kw">FALSE</span>;
+<span class="kw">DECLARE</span> c1 <span class="kw">CURSOR FOR</span>
+  <span class="kw">SELECT</span> dep_no <span class="kw">FROM</span> <span class="tbl">departamentos</span>;
+<span class="kw">DECLARE</span> c2 <span class="kw">CURSOR FOR</span>
+  <span class="kw">SELECT</span> emp_no <span class="kw">FROM</span> <span class="tbl">empleados</span>
+  <span class="kw">WHERE</span> dep_no <span class="op">=</span> v_dep;</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 5. MANEJO DE ERRORES ── -->
+<div class="section">
+  <div class="section-header"><span class="section-num">05</span><span class="section-title">Manejo de Errores</span><span class="section-line"></span><span class="section-src">UD6 §4</span></div>
+  <div class="g2">
+    <div class="card c-pink">
+      <div class="card-label l-pink">Declarar Manejadores</div>
+      <div class="full-syn"><span class="kw">DECLARE</span> {<span class="kw">CONTINUE</span> | <span class="kw">EXIT</span>}
+<span class="kw">HANDLER FOR</span>
+  { condicion_nombre
+  | codigo_error_mysql
+  | <span class="kw">SQLSTATE</span> [<span class="kw">VALUE</span>] <span class="str">'codigo'</span> }
+instruccion_o_bloque;</div>
+      <div class="sublabel">Ejemplos</div>
+      <div class="cb"><span class="cmt">-- Continuar al fin de cursor</span>
+<span class="kw">DECLARE CONTINUE HANDLER FOR</span>
+  <span class="kw">NOT FOUND</span>
+  <span class="kw">SET</span> fin <span class="op">=</span> <span class="kw">TRUE</span>;
+
+<span class="cmt">-- Salir y hacer ROLLBACK ante error</span>
+<span class="kw">DECLARE EXIT HANDLER FOR</span>
+  <span class="kw">SQLEXCEPTION</span>
+<span class="kw">BEGIN</span>
+  <span class="kw">ROLLBACK</span>;
+  <span class="kw">SELECT</span> <span class="str">'Error detectado'</span>;
+<span class="kw">END</span>;
+
+<span class="cmt">-- Código de error específico (dupl.)</span>
+<span class="kw">DECLARE CONTINUE HANDLER FOR</span>
+  <span class="num">1062</span>
+  <span class="kw">SELECT</span> <span class="str">'Clave duplicada'</span>;
+
+<span class="cmt">-- Por SQLSTATE</span>
+<span class="kw">DECLARE EXIT HANDLER FOR</span>
+  <span class="kw">SQLSTATE</span> <span class="str">'23000'</span>
+  <span class="kw">SELECT</span> <span class="str">'Restricción integridad'</span>;</div>
+    </div>
+    <div class="card c-blue">
+      <div class="card-label l-blue">Tipos y Condiciones</div>
+      <table class="rt">
+        <thead><tr><th>Tipo</th><th>Comportamiento tras el handler</th></tr></thead>
+        <tbody>
+          <tr><td>CONTINUE</td><td>Sigue ejecutando la siguiente instrucción</td></tr>
+          <tr><td>EXIT</td><td>Sale del bloque BEGIN…END donde se declaró</td></tr>
+        </tbody>
+      </table>
+      <table class="rt" style="margin-top:12px">
+        <thead><tr><th>Condición</th><th>Se activa cuando…</th></tr></thead>
+        <tbody>
+          <tr><td>NOT FOUND</td><td>FETCH sin más filas · SELECT INTO sin resultado</td></tr>
+          <tr><td>SQLEXCEPTION</td><td>Cualquier error SQL (SQLSTATE != 00 y 01)</td></tr>
+          <tr><td>SQLWARNING</td><td>Advertencias (SQLSTATE 01xxx)</td></tr>
+          <tr><td>número</td><td>Código de error MySQL específico (p.ej. 1062)</td></tr>
+          <tr><td>SQLSTATE 'cod'</td><td>Código SQLSTATE de 5 caracteres</td></tr>
+        </tbody>
+      </table>
+      <div class="note blue">Declarar handlers SIEMPRE en este orden dentro del bloque: variables → cursores → handlers → código.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 6. TRIGGERS ── -->
+<div class="section">
+  <div class="section-header"><span class="section-num">06</span><span class="section-title">Triggers (Disparadores)</span><span class="section-line"></span><span class="section-src">UD6 §6</span></div>
+  <div class="g2">
+    <div class="card c-orange">
+      <div class="card-label l-orange">Sintaxis y Ejemplo</div>
+      <div class="full-syn"><span class="kw">CREATE</span> [<span class="kw">DEFINER</span> <span class="op">=</span> usuario]
+<span class="kw">TRIGGER</span> [<span class="kw">IF NOT EXISTS</span>]
+  nombre_trigger
+{<span class="kw">BEFORE</span> | <span class="kw">AFTER</span>}
+{<span class="kw">INSERT</span> | <span class="kw">UPDATE</span> | <span class="kw">DELETE</span>}
+<span class="kw">ON</span> <span class="tbl">tabla</span>
+<span class="kw">FOR EACH ROW</span>
+cuerpo_trigger;</div>
+      <div class="sublabel">Ejemplo: auditoría de salarios</div>
+      <div class="cb"><span class="kw">DELIMITER</span> $$
+<span class="kw">CREATE TRIGGER</span> trg_audit_sal
+<span class="kw">AFTER UPDATE ON</span> <span class="tbl">empleados</span>
+<span class="kw">FOR EACH ROW</span>
+<span class="kw">BEGIN</span>
+  <span class="kw">IF</span> NEW.salario <span class="op">!=</span> OLD.salario <span class="kw">THEN</span>
+    <span class="kw">INSERT INTO</span> <span class="tbl">log_salarios</span>
+      (emp_no, sal_ant, sal_new, ts)
+    <span class="kw">VALUES</span>
+      (OLD.emp_no, OLD.salario,
+       NEW.salario, <span class="fn">NOW</span>());
+  <span class="kw">END IF</span>;
+<span class="kw">END</span>$$
+<span class="kw">DELIMITER</span> ;
+
+<span class="cmt">-- Borrar trigger</span>
+<span class="kw">DROP TRIGGER IF EXISTS</span>
+  trg_audit_sal;
+
+<span class="cmt">-- Ver triggers</span>
+<span class="kw">SHOW TRIGGERS</span>;</div>
+    </div>
+    <div class="card c-green">
+      <div class="card-label l-green">OLD · NEW · Timing</div>
+      <table class="rt">
+        <thead><tr><th>Evento</th><th>OLD</th><th>NEW</th></tr></thead>
+        <tbody>
+          <tr><td>INSERT</td><td>No disponible</td><td>✓ Fila nueva</td></tr>
+          <tr><td>UPDATE</td><td>✓ Valores previos</td><td>✓ Valores nuevos</td></tr>
+          <tr><td>DELETE</td><td>✓ Fila eliminada</td><td>No disponible</td></tr>
+        </tbody>
+      </table>
+      <table class="rt" style="margin-top:12px">
+        <thead><tr><th>Timing</th><th>Cuándo se ejecuta</th></tr></thead>
+        <tbody>
+          <tr><td>BEFORE</td><td>Antes del DML. Puede modificar NEW para validar o transformar datos.</td></tr>
+          <tr><td>AFTER</td><td>Después del DML. Ideal para auditoría y propagación.</td></tr>
+        </tbody>
+      </table>
+      <div class="sublabel">Ejemplo BEFORE INSERT (validar)</div>
+      <div class="cb"><span class="kw">CREATE TRIGGER</span> trg_val_sal
+<span class="kw">BEFORE INSERT ON</span> <span class="tbl">empleados</span>
+<span class="kw">FOR EACH ROW</span>
+<span class="kw">BEGIN</span>
+  <span class="kw">IF</span> NEW.salario <span class="op">&lt;</span> <span class="num">0</span> <span class="kw">THEN</span>
+    <span class="kw">SET</span> NEW.salario <span class="op">=</span> <span class="num">0</span>;
+  <span class="kw">END IF</span>;
+<span class="kw">END</span>;</div>
+      <div class="sublabel">Diccionario de datos</div>
+      <div class="cb"><span class="kw">SELECT</span> trigger_name,
+       event_manipulation,
+       event_object_table,
+       action_timing
+<span class="kw">FROM</span>   information_schema.triggers
+<span class="kw">WHERE</span>  trigger_schema
+       <span class="op">=</span> <span class="str">'mi_bd'</span>;</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 7. EVENTOS ── -->
+<div class="section">
+  <div class="section-header"><span class="section-num">07</span><span class="section-title">Eventos</span><span class="section-line"></span><span class="section-src">UD6 §7</span></div>
+  <div class="g2">
+    <div class="card c-violet">
+      <div class="card-label l-violet">Crear Eventos</div>
+      <div class="sublabel">Activar el planificador</div>
+      <div class="cb"><span class="kw">SET GLOBAL</span> event_scheduler <span class="op">=</span> <span class="kw">ON</span>;
+<span class="kw">SHOW PROCESSLIST</span>; <span class="cmt">-- verificar</span></div>
+      <div class="sublabel">Evento puntual (una sola vez)</div>
+      <div class="cb"><span class="kw">CREATE EVENT IF NOT EXISTS</span>
+  ev_limpieza
+<span class="kw">ON SCHEDULE AT</span>
+  <span class="str">'2025-01-01 00:00:00'</span>
+<span class="kw">DO</span>
+  <span class="kw">DELETE FROM</span> <span class="tbl">log_accesos</span>
+  <span class="kw">WHERE</span> fecha <span class="op">&lt;</span>
+    <span class="fn">DATE_SUB</span>(<span class="fn">NOW</span>(),
+    <span class="kw">INTERVAL</span> <span class="num">1</span> <span class="kw">YEAR</span>);</div>
+      <div class="sublabel">Evento recurrente</div>
+      <div class="cb"><span class="kw">CREATE EVENT</span> ev_backup
+<span class="kw">ON SCHEDULE EVERY</span> <span class="num">1</span> <span class="kw">WEEK</span>
+<span class="kw">STARTS</span> <span class="str">'2025-01-07 02:00:00'</span>
+<span class="kw">ON COMPLETION PRESERVE</span>
+<span class="kw">ENABLE</span>
+<span class="kw">DO</span> <span class="kw">BEGIN</span>
+  <span class="cmt">-- instrucciones del evento</span>
+  <span class="kw">INSERT INTO</span> <span class="tbl">log_backup</span>
+    <span class="kw">VALUES</span> (<span class="fn">NOW</span>());
+<span class="kw">END</span>;</div>
+    </div>
+    <div class="card c-yellow">
+      <div class="card-label l-yellow">Gestionar · Opciones</div>
+      <div class="sublabel">Modificar · activar · desactivar</div>
+      <div class="cb"><span class="kw">ALTER EVENT</span> ev_backup
+  <span class="kw">ON SCHEDULE EVERY</span> <span class="num">2</span> <span class="kw">WEEK</span>;
+
+<span class="kw">ALTER EVENT</span> ev_backup <span class="kw">ENABLE</span>;
+<span class="kw">ALTER EVENT</span> ev_backup <span class="kw">DISABLE</span>;
+
+<span class="kw">DROP EVENT</span> [<span class="kw">IF EXISTS</span>] ev_backup;</div>
+      <div class="sublabel">Consultar eventos</div>
+      <div class="cb"><span class="kw">SELECT</span> event_name, event_type,
+       interval_value,
+       interval_field, status
+<span class="kw">FROM</span>   information_schema.events
+<span class="kw">WHERE</span>  event_schema
+       <span class="op">=</span> <span class="str">'mi_bd'</span>;</div>
+      <div class="sublabel">Intervalos disponibles</div>
+      <table class="rt">
+        <thead><tr><th colspan="2">Unidades para EVERY / INTERVAL</th></tr></thead>
+        <tbody>
+          <tr><td>SECOND · MINUTE · HOUR</td><td>Subdiarios</td></tr>
+          <tr><td>DAY · WEEK</td><td>Diario / Semanal</td></tr>
+          <tr><td>MONTH · QUARTER · YEAR</td><td>Mensual / Trimestral / Anual</td></tr>
+        </tbody>
+      </table>
+      <ul class="il" style="margin-top:12px">
+        <li><strong>ON COMPLETION PRESERVE</strong> El evento se conserva tras ejecutarse (útil para revisar historial)</li>
+        <li><strong>ON COMPLETION NOT PRESERVE</strong> Se auto-elimina al finalizar (defecto)</li>
+        <li><strong>STARTS / ENDS</strong> Define la ventana temporal del evento recurrente</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div>
+</body></html>

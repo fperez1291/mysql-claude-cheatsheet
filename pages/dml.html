@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DML — MySQL Cheatsheet</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body>
+  <nav class="topnav">
+    <a class="nav-logo" href="../index.html">My<span>SQL</span></a>
+    <div class="nav-links">
+      <a class="nav-link" href="../index.html"><span class="nav-dot" style="background:#6b7280"></span>Índice</a>
+      <a class="nav-link" href="./ddl.html"><span class="nav-dot" style="background:#00c8f8"></span>DDL</a>
+      <a class="nav-link active" href="./dml.html"><span class="nav-dot" style="background:#ff5e3a"></span>DML</a>
+      <a class="nav-link" href="./dql.html"><span class="nav-dot" style="background:#10b981"></span>DQL · Consultas</a>
+      <a class="nav-link" href="./vdl.html"><span class="nav-dot" style="background:#c084fc"></span>VDL · Vistas</a>
+      <a class="nav-link" href="./prog.html"><span class="nav-dot" style="background:#f59e0b"></span>Programación</a>
+    </div>
+  </nav>
+
+  <div class="page-hero">
+    <div>
+      <div class="hero-eyebrow">UD4 · Data Manipulation Language</div>
+      <div class="hero-title" style="color:var(--accent2)">DML</div>
+      <div class="hero-desc">Inserción, modificación y eliminación de datos. Control de transacciones y limitaciones de integridad.</div>
+      <div class="hero-tags">
+        <span class="htag" style="color:var(--accent2);border-color:rgba(255,94,58,.3);background:rgba(255,94,58,.05)">INSERT</span>
+        <span class="htag" style="color:var(--accent2);border-color:rgba(255,94,58,.3);background:rgba(255,94,58,.05)">UPDATE</span>
+        <span class="htag" style="color:var(--accent2);border-color:rgba(255,94,58,.3);background:rgba(255,94,58,.05)">DELETE</span>
+        <span class="htag" style="color:var(--accent2);border-color:rgba(255,94,58,.3);background:rgba(255,94,58,.05)">TRUNCATE</span>
+        <span class="htag" style="color:var(--accent2);border-color:rgba(255,94,58,.3);background:rgba(255,94,58,.05)">REPLACE</span>
+        <span class="htag" style="color:var(--accent2);border-color:rgba(255,94,58,.3);background:rgba(255,94,58,.05)">COMMIT / ROLLBACK</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrapper">
+
+    <!-- ── 1. INSERT ── -->
+    <div class="section">
+      <div class="section-header"><span class="section-num">01</span><span class="section-title">INSERT</span><span class="section-line"></span><span class="section-src">UD4 §1.2</span></div>
+      <div class="g3">
+        <div class="card c-green">
+          <div class="card-label l-green">Sintaxis y formas básicas</div>
+          <div class="full-syn"><span class="kw">INSERT INTO</span> <span class="tbl">NombreTabla</span>
+            [(<span class="tbl">col1</span> [, <span class="tbl">col2</span>...])]
+            <span class="kw">VALUES</span> (expr1 [, expr2...])
+            [, (expr1 [, expr2...])...];
+          </div>
+          <div class="sublabel">Con lista de columnas</div>
+          <div class="cb"><span class="kw">INSERT INTO</span> <span class="tbl">departamentos</span>
+            (dep_no, dnombre, localidad)
+            <span class="kw">VALUES</span> (<span class="num">50</span>, <span class="str">'MARKETING'</span>, <span class="str">'BILBAO'</span>);
+          </div>
+          <div class="sublabel">Sin lista (todas las columnas en orden)</div>
+          <div class="cb"><span class="kw">INSERT INTO</span> <span class="tbl">socios</span>
+            <span class="kw">VALUES</span> (<span class="num">1001</span>, <span class="str">'GARCIA'</span>, <span class="str">'911234567'</span>,
+            <span class="str">'2024-01-01'</span>, <span class="str">'C/Mayor 1'</span>, <span class="num">28001</span>);
+          </div>
+          <div class="sublabel">Inserción múltiple</div>
+          <div class="cb"><span class="kw">INSERT INTO</span> <span class="tbl">tabla</span> (col1, col2)
+            <span class="kw">VALUES</span> (<span class="num">1</span>, <span class="str">'A'</span>),
+            (<span class="num">2</span>, <span class="str">'B'</span>),
+            (<span class="num">3</span>, <span class="str">'C'</span>);
+          </div>
+        </div>
+
+        <div class="card c-blue">
+          <div class="card-label l-blue">INSERT desde SELECT · LOAD DATA</div>
+          <div class="sublabel">Insertar resultado de una consulta</div>
+          <div class="cb"><span class="kw">INSERT INTO</span> <span class="tbl">empleados2</span>
+            (emp_no, apellido, oficio, dep_no)
+            <span class="kw">SELECT</span>
+            emp_no, apellido, oficio, dep_no
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>
+            <span class="kw">WHERE</span> dep_no <span class="op">=</span> <span class="num">10</span>;
+          </div>
+          <div class="sublabel">Cargar desde fichero</div>
+          <div class="cb"><span class="kw">LOAD DATA INFILE</span> <span class="str">'datos.txt'</span>
+            <span class="kw">INTO TABLE</span> <span class="tbl">socios</span>
+            <span class="kw">FIELDS TERMINATED BY</span> <span class="str">';'</span>
+            <span class="kw">LINES TERMINATED BY</span> <span class="str">'\n\r'</span>;
+
+            <span class="cmt">-- Solo algunas columnas:</span>
+            <span class="kw">LOAD DATA INFILE</span> <span class="str">'datos.txt'</span>
+            <span class="kw">INTO TABLE</span> <span class="tbl">socios</span>
+            (socio_no, apellidos, telefono);
+          </div>
+        </div>
+
+        <div class="card c-orange">
+          <div class="card-label l-orange">REPLACE</div>
+          <div class="cb"><span class="kw">REPLACE</span> [<span class="kw">INTO</span>] <span class="tbl">tabla</span>
+            [(<span class="tbl">col1</span>, <span class="tbl">col2</span>...)]
+            <span class="kw">VALUES</span> (val1, val2...);
+          </div>
+          <div class="note orange">Funciona como INSERT, pero si la clave primaria ya existe, ELIMINA el registro anterior y REEMPLAZA con el nuevo.</div>
+          <div class="sublabel">Ejemplo</div>
+          <div class="cb"><span class="kw">REPLACE INTO</span> <span class="tbl">socios</span>
+            (socio_no, apellidos, telefono,
+            direccion, codigo_postal)
+            <span class="kw">VALUES</span> (<span class="num">1005</span>, <span class="str">'PEÑA'</span>, <span class="str">'918515256'</span>,
+            <span class="str">'C. ANCHA 31'</span>, <span class="num">28431</span>);
+          </div>
+          <div class="sublabel">Consideraciones INSERT</div>
+          <ul class="il">
+            <li>Columnas omitidas reciben <strong>NULL</strong> o su <strong>DEFAULT</strong></li>
+            <li>Si una col es <strong>NOT NULL</strong> sin DEFAULT y se omite → error</li>
+            <li>Los valores deben corresponder posicionalmente con las columnas</li>
+            <li>Se puede usar cualquier expresión como valor</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 2. UPDATE ── -->
+    <div class="section">
+      <div class="section-header"><span class="section-num">02</span><span class="section-title">UPDATE</span><span class="section-line"></span><span class="section-src">UD4 §1.3</span></div>
+      <div class="g2">
+        <div class="card c-yellow">
+          <div class="card-label l-yellow">Sintaxis</div>
+          <div class="full-syn"><span class="kw">UPDATE</span> <span class="tbl">NombreTabla</span>
+            <span class="kw">SET</span> col1 <span class="op">=</span> expr1
+            [, col2 <span class="op">=</span> expr2...]
+            [<span class="kw">WHERE</span> condicion];
+          </div>
+          <div class="note yellow">⚠ Sin WHERE se actualizan TODAS las filas de la tabla.</div>
+        </div>
+        <div class="card c-orange">
+          <div class="card-label l-orange">Ejemplos</div>
+          <div class="sublabel">Modificar una columna con condición</div>
+          <div class="cb"><span class="kw">UPDATE</span> <span class="tbl">empleados</span>
+            <span class="kw">SET</span> salario <span class="op">=</span> salario <span class="op">*</span> <span class="num">1.1</span>
+            <span class="kw">WHERE</span> oficio <span class="op">=</span> <span class="str">'VENDEDOR'</span>;
+          </div>
+          <div class="sublabel">Varias columnas a la vez</div>
+          <div class="cb"><span class="kw">UPDATE</span> <span class="tbl">empleados</span>
+            <span class="kw">SET</span> salario <span class="op">=</span> <span class="num">3000</span>,
+            dep_no <span class="op">=</span> <span class="num">20</span>
+            <span class="kw">WHERE</span> emp_no <span class="op">=</span> <span class="num">7369</span>;
+          </div>
+          <div class="sublabel">UPDATE con subconsulta</div>
+          <div class="cb"><span class="kw">UPDATE</span> <span class="tbl">empleados</span>
+            <span class="kw">SET</span> comision <span class="op">=</span> comision <span class="op">+</span> <span class="num">500</span>
+            <span class="kw">WHERE</span> dep_no <span class="op">=</span>
+            (<span class="kw">SELECT</span> dep_no
+            <span class="kw">FROM</span> <span class="tbl">departamentos</span>
+            <span class="kw">WHERE</span> dnombre <span class="op">=</span> <span class="str">'VENTAS'</span>);
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 3. DELETE / TRUNCATE ── -->
+    <div class="section">
+      <div class="section-header"><span class="section-num">03</span><span class="section-title">DELETE · TRUNCATE</span><span class="section-line"></span><span class="section-src">UD4 §1.4</span></div>
+      <div class="g3">
+        <div class="card c-orange">
+          <div class="card-label l-orange">DELETE</div>
+          <div class="full-syn"><span class="kw">DELETE FROM</span> <span class="tbl">NombreTabla</span>
+            [<span class="kw">WHERE</span> condicion];</div>
+          <div class="note orange">⚠ Sin WHERE elimina TODAS las filas. Se puede deshacer con ROLLBACK si hay transacción abierta.</div>
+          <div class="sublabel">Ejemplos</div>
+          <div class="cb"><span class="kw">DELETE FROM</span> <span class="tbl">socios</span>
+            <span class="kw">WHERE</span> socio_no <span class="op">=</span> <span class="num">1002</span>;
+          </div>
+          <div class="cb"><span class="cmt">-- Borrar con subconsulta</span>
+            <span class="kw">DELETE FROM</span> <span class="tbl">departamentos</span>
+            <span class="kw">WHERE</span> dep_no <span class="kw">NOT IN</span> (
+            <span class="kw">SELECT DISTINCT</span> dep_no
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>);
+          </div>
+          <div class="cb"><span class="cmt">-- DELETE con EXISTS</span>
+            <span class="kw">DELETE FROM</span> <span class="tbl">departamentos</span>
+            <span class="kw">WHERE NOT EXISTS</span> (
+            <span class="kw">SELECT</span> <span class="op">*</span>
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>
+            <span class="kw">WHERE</span>
+            empleados.dep_no
+            <span class="op">=</span> departamentos.dep_no);
+          </div>
+        </div>
+        <div class="card c-yellow">
+          <div class="card-label l-yellow">TRUNCATE</div>
+          <div class="full-syn"><span class="kw">TRUNCATE</span> [<span class="kw">TABLE</span>] <span class="tbl">tabla</span>;</div>
+          <div class="note yellow">Vacía completamente la tabla. Equivale a DROP + CREATE. Mucho más rápido que DELETE sin WHERE en tablas grandes.</div>
+          <div class="sublabel">Diferencias DELETE vs TRUNCATE</div>
+          <table class="rt" style="margin-top:6px">
+            <thead>
+              <tr>
+                <th></th>
+                <th>DELETE</th>
+                <th>TRUNCATE</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>WHERE</td>
+                <td>✓ admite</td>
+                <td>✗ no admite</td>
+              </tr>
+              <tr>
+                <td>ROLLBACK</td>
+                <td>✓ posible</td>
+                <td>✗ no posible</td>
+              </tr>
+              <tr>
+                <td>AUTO_INCREMENT</td>
+                <td>Conserva el contador</td>
+                <td>Reinicia a 1</td>
+              </tr>
+              <tr>
+                <td>Triggers</td>
+                <td>Los dispara</td>
+                <td>No los dispara</td>
+              </tr>
+              <tr>
+                <td>Velocidad</td>
+                <td>Lenta (fila a fila)</td>
+                <td>Muy rápida</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card c-blue">
+          <div class="card-label l-blue">Limitaciones de Integridad</div>
+          <ul class="il">
+            <li><strong>PRIMARY KEY</strong> Valor no repetido, nunca NULL. Identifica cada fila.</li>
+            <li><strong>FOREIGN KEY</strong> El valor debe existir en la tabla referenciada (o ser NULL). Puede bloquear DELETE/UPDATE.</li>
+            <li><strong>NOT NULL</strong> El campo no puede quedar vacío en INSERT/UPDATE.</li>
+            <li><strong>UNIQUE</strong> Sin duplicados (admite NULL; puede haber varios NULL).</li>
+            <li><strong>CHECK</strong> El valor debe satisfacer la expresión definida.</li>
+          </ul>
+          <div class="note blue">Borrar un padre con hijos referenciados → ERROR 1217 (FK constraint fails) salvo que esté definido ON DELETE CASCADE/SET NULL.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 4. TRANSACCIONES ── -->
+    <div class="section">
+      <div class="section-header"><span class="section-num">04</span><span class="section-title">Control de Transacciones (TCL)</span><span class="section-line"></span><span class="section-src">UD4 §2</span></div>
+      <div class="g2">
+        <div class="card c-purple">
+          <div class="card-label l-purple">Sintaxis TCL</div>
+          <div class="cb"><span class="kw">START TRANSACTION</span>; <span class="cmt">-- también: BEGIN</span>
+
+            <span class="cmt">-- ... sentencias DML ...</span>
+            <span class="kw">INSERT INTO</span> <span class="tbl">cuenta</span> <span class="kw">VALUES</span> ...;
+            <span class="kw">UPDATE</span> <span class="tbl">cuenta</span> <span class="kw">SET</span> saldo <span class="op">=</span> saldo <span class="op">-</span> <span class="num">100</span> ...;
+
+            <span class="kw">COMMIT</span>; <span class="cmt">-- Confirma y hace permanentes los cambios</span>
+            <span class="cmt">-- ó</span>
+            <span class="kw">ROLLBACK</span>; <span class="cmt">-- Deshace todo desde el último START</span>
+          </div>
+          <div class="sublabel">Autocommit</div>
+          <div class="cb"><span class="kw">SET</span> autocommit <span class="op">=</span> <span class="num">0</span>; <span class="cmt">-- modo manual (necesita COMMIT)</span>
+            <span class="kw">SET</span> autocommit <span class="op">=</span> <span class="num">1</span>; <span class="cmt">-- por defecto en MySQL</span>
+            <span class="kw">SELECT</span> @@autocommit; <span class="cmt">-- ver valor actual</span>
+          </div>
+          <div class="sublabel">Savepoints</div>
+          <div class="cb"><span class="kw">SAVEPOINT</span> punto1;
+            <span class="cmt">-- ... más operaciones ...</span>
+            <span class="kw">ROLLBACK TO SAVEPOINT</span> punto1;
+            <span class="kw">RELEASE SAVEPOINT</span> punto1;
+          </div>
+        </div>
+        <div class="card c-blue">
+          <div class="card-label l-blue">Comportamiento del Autocommit</div>
+          <ul class="il">
+            <li><strong>AUTOCOMMIT=1</strong> (defecto): cada sentencia es atómica y permanente. ROLLBACK no tiene efecto.</li>
+            <li><strong>AUTOCOMMIT=0</strong>: los cambios DML son temporales hasta COMMIT o ROLLBACK.</li>
+            <li><strong>START TRANSACTION</strong>: desactiva autocommit implícitamente para esa serie de sentencias.</li>
+            <li><strong>DDL (CREATE, ALTER, DROP…)</strong>: provoca un COMMIT automático e implícito.</li>
+            <li><strong>Cierre de sesión sin COMMIT</strong>: MySQL hace ROLLBACK automático.</li>
+          </ul>
+          <div class="note blue">Los cambios no se graban en disco hasta ejecutar COMMIT. ROLLBACK deshace todo hasta el último COMMIT o START TRANSACTION.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+
+</html>

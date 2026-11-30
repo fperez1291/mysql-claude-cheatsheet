@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DDL — MySQL Cheatsheet</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body>
+  <nav class="topnav">
+    <a class="nav-logo" href="../index.html">My<span>SQL</span></a>
+    <div class="nav-links">
+      <a class="nav-link" href="../index.html"><span class="nav-dot" style="background:#6b7280"></span>Índice</a>
+      <a class="nav-link active" href="./ddl.html"><span class="nav-dot" style="background:#00c8f8"></span>DDL</a>
+      <a class="nav-link" href="./dml.html"><span class="nav-dot" style="background:#ff5e3a"></span>DML</a>
+      <a class="nav-link" href="./dql.html"><span class="nav-dot" style="background:#10b981"></span>DQL · Consultas</a>
+      <a class="nav-link" href="./vdl.html"><span class="nav-dot" style="background:#c084fc"></span>VDL · Vistas</a>
+      <a class="nav-link" href="./prog.html"><span class="nav-dot" style="background:#f59e0b"></span>Programación</a>
+    </div>
+  </nav>
+
+  <div class="page-hero">
+    <div>
+      <div class="hero-eyebrow">UD3 · Data Definition Language</div>
+      <div class="hero-title"><span class="accent">DDL</span></div>
+      <div class="hero-desc">Definición del esquema: tipos de datos, operadores, funciones predefinidas, creación y modificación de tablas.</div>
+      <div class="hero-tags">
+        <span class="htag" style="color:var(--accent);border-color:rgba(0,200,248,.3);background:rgba(0,200,248,.05)">CREATE TABLE</span>
+        <span class="htag" style="color:var(--accent);border-color:rgba(0,200,248,.3);background:rgba(0,200,248,.05)">ALTER TABLE</span>
+        <span class="htag" style="color:var(--accent);border-color:rgba(0,200,248,.3);background:rgba(0,200,248,.05)">DROP TABLE</span>
+        <span class="htag" style="color:var(--accent);border-color:rgba(0,200,248,.3);background:rgba(0,200,248,.05)">CONSTRAINTS</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrapper">
+
+    <!-- ── 1. TIPOS DE DATOS ── -->
+    <div class="section">
+      <div class="section-header"><span class="section-num">01</span><span class="section-title">Tipos de Datos</span><span class="section-line"></span><span class="section-src">UD3 §4.3</span></div>
+      <div class="g3">
+        <div class="card c-blue">
+          <div class="card-label l-blue">Numéricos</div>
+          <table class="rt">
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Rango</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>BIT / BOOL</td>
+                <td>0 ó 1</td>
+              </tr>
+              <tr>
+                <td>TINYINT</td>
+                <td>-128…127 · UNSIGNED 0…255</td>
+              </tr>
+              <tr>
+                <td>SMALLINT</td>
+                <td>-32768…32767 · UNSIGNED 0…65535</td>
+              </tr>
+              <tr>
+                <td>MEDIUMINT</td>
+                <td>±8.388.608</td>
+              </tr>
+              <tr>
+                <td>INT</td>
+                <td>±2.147.483.647</td>
+              </tr>
+              <tr>
+                <td>BIGINT</td>
+                <td>±9.223.372.036.854.775.807</td>
+              </tr>
+              <tr>
+                <td>FLOAT(m,d)</td>
+                <td>Decimal coma flotante simple</td>
+              </tr>
+              <tr>
+                <td>DOUBLE</td>
+                <td>Coma flotante doble precisión</td>
+              </tr>
+              <tr>
+                <td>DECIMAL(m,d)</td>
+                <td>Almacena como cadena, exacto</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="note blue">SIGNED / UNSIGNED · ZEROFILL: INT(5) ZEROFILL → 00023</div>
+        </div>
+        <div class="card c-orange">
+          <div class="card-label l-orange">Cadenas de Texto</div>
+          <table class="rt">
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Descripción</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>CHAR(n)</td>
+                <td>Longitud fija 1-255. Más rápido</td>
+              </tr>
+              <tr>
+                <td>VARCHAR(n)</td>
+                <td>Longitud variable 1-255. Más eficiente</td>
+              </tr>
+              <tr>
+                <td>TINYTEXT/BLOB</td>
+                <td>Hasta 255 caracteres</td>
+              </tr>
+              <tr>
+                <td>TEXT/BLOB</td>
+                <td>255 – 65.535 caracteres</td>
+              </tr>
+              <tr>
+                <td>MEDIUMTEXT/BLOB</td>
+                <td>Hasta 16.777.215 chars</td>
+              </tr>
+              <tr>
+                <td>LONGTEXT/BLOB</td>
+                <td>Hasta 4.294.967.295 chars</td>
+              </tr>
+              <tr>
+                <td>ENUM('a','b'…)</td>
+                <td>Un valor de la lista (máx 64k)</td>
+              </tr>
+              <tr>
+                <td>SET('a','b'…)</td>
+                <td>Cero, uno o varios de la lista</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="note orange">TEXT: case-insensitive · BLOB: binario, distingue mayúsculas</div>
+        </div>
+        <div class="card c-green">
+          <div class="card-label l-green">Fecha y Hora</div>
+          <table class="rt">
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Formato / Rango</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>DATE</td>
+                <td>YYYY-MM-DD · 0000-01-01 → 9999-12-31</td>
+              </tr>
+              <tr>
+                <td>DATETIME</td>
+                <td>YYYY-MM-DD HH:MM:SS · 1001 → 9999</td>
+              </tr>
+              <tr>
+                <td>TIME</td>
+                <td>HH:MM:SS · -838:59:59 → 838:59:59</td>
+              </tr>
+              <tr>
+                <td>YEAR</td>
+                <td>2 ó 4 dígitos · 1901 → 2155</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="note green">Las fechas se escriben como cadenas: '2024-01-15'</div>
+          <div class="sublabel">Varios</div>
+          <table class="rt">
+            <tbody>
+              <tr>
+                <td>ENUM(lista)</td>
+                <td>Un solo valor de la lista</td>
+              </tr>
+              <tr>
+                <td>SET(lista)</td>
+                <td>Ninguno, uno o varios de la lista</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 2. OPERADORES ── -->
+    <div class="section">
+      <div class="section-header"><span class="section-num">02</span><span class="section-title">Operadores</span><span class="section-line"></span><span class="section-src">UD3 §4.4</span></div>
+      <div class="g3">
+        <div class="card c-purple">
+          <div class="card-label l-purple">Aritméticos</div>
+          <div class="op-grid">
+            <div class="op-row"><span class="op-sym">+</span><span class="op-d">Suma</span></div>
+            <div class="op-row"><span class="op-sym">-</span><span class="op-d">Resta</span></div>
+            <div class="op-row"><span class="op-sym">*</span><span class="op-d">Multiplicación</span></div>
+            <div class="op-row"><span class="op-sym">/</span><span class="op-d">División</span></div>
+            <div class="op-row"><span class="op-sym">DIV</span><span class="op-d">División entera</span></div>
+            <div class="op-row"><span class="op-sym">MOD / %</span><span class="op-d">Módulo (resto)</span></div>
+          </div>
+        </div>
+        <div class="card c-yellow">
+          <div class="card-label l-yellow">Comparación</div>
+          <div class="op-grid">
+            <div class="op-row"><span class="op-sym">=</span><span class="op-d">Igual</span></div>
+            <div class="op-row"><span class="op-sym">!= / &lt;&gt;</span><span class="op-d">Distinto</span></div>
+            <div class="op-row"><span class="op-sym">&lt; / &lt;=</span><span class="op-d">Menor / Menor-igual</span></div>
+            <div class="op-row"><span class="op-sym">&gt; / &gt;=</span><span class="op-d">Mayor / Mayor-igual</span></div>
+            <div class="op-row"><span class="op-sym">BETWEEN</span><span class="op-d">Entre dos valores</span></div>
+            <div class="op-row"><span class="op-sym">IN</span><span class="op-d">En lista de valores</span></div>
+            <div class="op-row"><span class="op-sym">IS NULL</span><span class="op-d">Es nulo</span></div>
+            <div class="op-row"><span class="op-sym">IS NOT NULL</span><span class="op-d">No es nulo</span></div>
+            <div class="op-row"><span class="op-sym">LIKE</span><span class="op-d">Patrón % y _</span></div>
+            <div class="op-row"><span class="op-sym">NOT LIKE</span><span class="op-d">No coincide patrón</span></div>
+          </div>
+        </div>
+        <div class="card c-blue">
+          <div class="card-label l-blue">Lógicos</div>
+          <div class="op-grid">
+            <div class="op-row"><span class="op-sym">AND / &amp;&amp;</span><span class="op-d">Conjunción</span></div>
+            <div class="op-row"><span class="op-sym">OR / ||</span><span class="op-d">Disyunción</span></div>
+            <div class="op-row"><span class="op-sym">NOT / !</span><span class="op-d">Negación</span></div>
+            <div class="op-row"><span class="op-sym">XOR</span><span class="op-d">Exclusión</span></div>
+          </div>
+          <div class="sublabel">Precedencia (↑ mayor → ↓ menor)</div>
+          <div class="prow"><span class="pn">1º</span><span class="po">*, /, DIV, MOD</span><span class="pd">Multiplicación/División</span></div>
+          <div class="prow"><span class="pn">2º</span><span class="po">+, -</span><span class="pd">Suma/Resta</span></div>
+          <div class="prow"><span class="pn">3º</span><span class="po">=, !=, &lt;, &gt;, LIKE, IN…</span><span class="pd">Comparación</span></div>
+          <div class="prow"><span class="pn">4º</span><span class="po">NOT, !</span><span class="pd">Negación</span></div>
+          <div class="prow"><span class="pn">5º</span><span class="po">AND, &amp;&amp;</span><span class="pd">Conjunción</span></div>
+          <div class="prow"><span class="pn">6º</span><span class="po">OR, ||, XOR</span><span class="pd">Disyunción</span></div>
+          <div class="note blue">LIKE: % = cualquier cadena · _ = un carácter exacto</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 3. FUNCIONES PREDEFINIDAS ── -->
+    <div class="section">
+      <div class="section-header"><span class="section-num">03</span><span class="section-title">Funciones Predefinidas</span><span class="section-line"></span><span class="section-src">UD3 §4.5</span></div>
+      <div class="g3">
+        <div class="card c-blue">
+          <div class="card-label l-blue">Numéricas</div>
+          <table class="rt">
+            <thead>
+              <tr>
+                <th>Función</th>
+                <th>Devuelve</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>ABS(n)</td>
+                <td>Valor absoluto</td>
+              </tr>
+              <tr>
+                <td>CEIL(n)</td>
+                <td>Entero ≥ n más pequeño</td>
+              </tr>
+              <tr>
+                <td>FLOOR(n)</td>
+                <td>Entero ≤ n más grande</td>
+              </tr>
+              <tr>
+                <td>ROUND(n, d)</td>
+                <td>n redondeado a d decimales</td>
+              </tr>
+              <tr>
+                <td>TRUNCATE(n, d)</td>
+                <td>n truncado a d decimales</td>
+              </tr>
+              <tr>
+                <td>MOD(n1, n2)</td>
+                <td>Resto de n1 ÷ n2</td>
+              </tr>
+              <tr>
+                <td>POWER(n1, n2)</td>
+                <td>n1 elevado a n2</td>
+              </tr>
+              <tr>
+                <td>SQRT(n)</td>
+                <td>Raíz cuadrada de n</td>
+              </tr>
+              <tr>
+                <td>RAND()</td>
+                <td>Aleatorio entre 0 y 1</td>
+              </tr>
+              <tr>
+                <td>SIGN(n)</td>
+                <td>-1, 0 ó 1 según signo</td>
+              </tr>
+              <tr>
+                <td>EXP(n)</td>
+                <td>e elevado a n</td>
+              </tr>
+              <tr>
+                <td>LN(n) / LOG(n)</td>
+                <td>Logaritmo natural / base 10</td>
+              </tr>
+              <tr>
+                <td>PI()</td>
+                <td>Valor de π</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card c-orange">
+          <div class="card-label l-orange">Cadenas</div>
+          <table class="rt">
+            <thead>
+              <tr>
+                <th>Función</th>
+                <th>Devuelve</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>CONCAT(c1,c2,…)</td>
+                <td>Cadenas concatenadas</td>
+              </tr>
+              <tr>
+                <td>LENGTH(c)</td>
+                <td>Longitud en bytes</td>
+              </tr>
+              <tr>
+                <td>UPPER(c)</td>
+                <td>En mayúsculas</td>
+              </tr>
+              <tr>
+                <td>LOWER(c)</td>
+                <td>En minúsculas</td>
+              </tr>
+              <tr>
+                <td>LEFT(c, n)</td>
+                <td>n primeros caracteres</td>
+              </tr>
+              <tr>
+                <td>RIGHT(c, n)</td>
+                <td>n últimos caracteres</td>
+              </tr>
+              <tr>
+                <td>SUBSTR(c, n [,m])</td>
+                <td>Subcadena desde pos n, m chars</td>
+              </tr>
+              <tr>
+                <td>LOCATE(c1,c2[,p])</td>
+                <td>Posición de c1 en c2</td>
+              </tr>
+              <tr>
+                <td>REPLACE(c,b,r)</td>
+                <td>Sustituye b por r en c</td>
+              </tr>
+              <tr>
+                <td>LTRIM(c) / RTRIM(c)</td>
+                <td>Elimina espacios izq/der</td>
+              </tr>
+              <tr>
+                <td>LPAD(c,n,c2)</td>
+                <td>Rellena a izquierda hasta n</td>
+              </tr>
+              <tr>
+                <td>RPAD(c,n,c2)</td>
+                <td>Rellena a derecha hasta n</td>
+              </tr>
+              <tr>
+                <td>INSERT(c,p,l,c2)</td>
+                <td>Inserta c2 en c desde pos p, l chars</td>
+              </tr>
+              <tr>
+                <td>ASCII(c) / CHAR(n)</td>
+                <td>Código ↔ carácter ASCII</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card c-green">
+          <div class="card-label l-green">Fecha y Hora</div>
+          <table class="rt">
+            <thead>
+              <tr>
+                <th>Función</th>
+                <th>Devuelve</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>CURDATE()</td>
+                <td>Fecha actual YYYY-MM-DD</td>
+              </tr>
+              <tr>
+                <td>CURTIME()</td>
+                <td>Hora actual HH:MM:SS</td>
+              </tr>
+              <tr>
+                <td>SYSDATE() / NOW()</td>
+                <td>Fecha y hora actuales</td>
+              </tr>
+              <tr>
+                <td>ADDDATE(f, n)</td>
+                <td>f + n días</td>
+              </tr>
+              <tr>
+                <td>SUBDATE(f, n)</td>
+                <td>f − n días</td>
+              </tr>
+              <tr>
+                <td>DATE_ADD(f,INTERVAL n u)</td>
+                <td>Suma intervalo (DAY, MONTH…)</td>
+              </tr>
+              <tr>
+                <td>DATE_SUB(f,INTERVAL n u)</td>
+                <td>Resta intervalo</td>
+              </tr>
+              <tr>
+                <td>DATEDIFF(f1, f2)</td>
+                <td>Días entre f1 y f2</td>
+              </tr>
+              <tr>
+                <td>DAYNAME(f)</td>
+                <td>Nombre del día de la semana</td>
+              </tr>
+              <tr>
+                <td>DAYOFMONTH(f)</td>
+                <td>Día del mes (1-31)</td>
+              </tr>
+              <tr>
+                <td>DAYOFWEEK(f)</td>
+                <td>1=Dom … 7=Sáb</td>
+              </tr>
+              <tr>
+                <td>MONTH(f) / YEAR(f)</td>
+                <td>Mes (1-12) / Año</td>
+              </tr>
+              <tr>
+                <td>HOUR(t)/MINUTE(t)/SECOND(t)</td>
+                <td>Partes de la hora</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="sublabel">Comparación / NULL</div>
+          <table class="rt">
+            <tbody>
+              <tr>
+                <td>GREATEST(lista)</td>
+                <td>Valor más grande</td>
+              </tr>
+              <tr>
+                <td>LEAST(lista)</td>
+                <td>Valor más pequeño</td>
+              </tr>
+              <tr>
+                <td>IFNULL(e1, e2)</td>
+                <td>e2 si e1 es NULL</td>
+              </tr>
+              <tr>
+                <td>ISNULL(e)</td>
+                <td>1 si NULL, 0 si no</td>
+              </tr>
+              <tr>
+                <td>STRCMP(c1, c2)</td>
+                <td>1 si iguales, 0 si no</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 4. CREATE TABLE ── -->
+    <div class="section">
+      <div class="section-header"><span class="section-num">04</span><span class="section-title">CREATE TABLE</span><span class="section-line"></span><span class="section-src">UD3 §5</span></div>
+      <div class="g2">
+        <div class="card c-blue span2">
+          <div class="card-label l-blue">Sintaxis Completa</div>
+          <div class="full-syn"><span class="kw">CREATE TABLE</span> [<span class="kw">IF NOT EXISTS</span>] <span class="tbl">NombreTabla</span> (
+            <span class="cmt">-- Columnas con restricciones a nivel de columna:</span>
+            <span class="tbl">columna1</span> <span class="tp">TipoDato</span> [<span class="kw">NOT NULL</span>] [<span class="kw">DEFAULT</span> valor] [<span class="kw">AUTO_INCREMENT</span>]
+            [<span class="kw">PRIMARY KEY</span>] [<span class="kw">UNIQUE</span>] [<span class="kw">CHECK</span>(expr)],
+            <span class="tbl">columna2</span> <span class="tp">TipoDato</span> [<span class="kw">NULL</span>],
+
+            <span class="cmt">-- Restricciones a nivel de tabla:</span>
+            [<span class="kw">CONSTRAINT</span> pk_Tabla] <span class="kw">PRIMARY KEY</span> (<span class="tbl">col</span> [, <span class="tbl">col</span>...]),
+            [<span class="kw">CONSTRAINT</span> uq_Tabla_Col] <span class="kw">UNIQUE</span> (<span class="tbl">col</span> [, <span class="tbl">col</span>...]),
+            [<span class="kw">CONSTRAINT</span> ck_Tabla] <span class="kw">CHECK</span> (expresion),
+            [<span class="kw">CONSTRAINT</span> fk_Tabla1_Tabla2]
+            <span class="kw">FOREIGN KEY</span> (<span class="tbl">col</span>) <span class="kw">REFERENCES</span> <span class="tbl">TablaRef</span>(<span class="tbl">colRef</span>)
+            [<span class="kw">ON DELETE</span> {<span class="str">CASCADE</span> | <span class="str">SET NULL</span> | <span class="str">NO ACTION</span> | <span class="str">RESTRICT</span>}]
+            [<span class="kw">ON UPDATE</span> {<span class="str">CASCADE</span> | <span class="str">SET NULL</span> | <span class="str">NO ACTION</span> | <span class="str">RESTRICT</span>}]
+            );
+          </div>
+        </div>
+
+        <div class="card c-orange">
+          <div class="card-label l-orange">Constraints (CONSTRAINTS)</div>
+          <ul class="il">
+            <li><strong>NOT NULL</strong> Exige valor; no admite nulos</li>
+            <li><strong>DEFAULT val</strong> Valor por defecto si no se indica</li>
+            <li><strong>PRIMARY KEY</strong> Identifica cada fila (1 por tabla, nunca NULL)</li>
+            <li><strong>UNIQUE</strong> Valor único; admite NULL</li>
+            <li><strong>CHECK(expr)</strong> Valida una condición al insertar/modificar</li>
+            <li><strong>FOREIGN KEY</strong> Referencia a PK de otra tabla (o la misma)</li>
+            <li><strong>AUTO_INCREMENT</strong> Entero que se incrementa solo (con PK)</li>
+          </ul>
+          <div class="note orange">Convención: pk_Tabla · fk_Tabla1_Tabla2 · uq_Tabla_Col · ck_Tabla</div>
+        </div>
+
+        <div class="card c-green">
+          <div class="card-label l-green">ON DELETE / ON UPDATE</div>
+          <ul class="il">
+            <li><strong>RESTRICT</strong> (defecto) No permite borrar/modificar si hay FK dependiente</li>
+            <li><strong>CASCADE</strong> Propaga borrado/modificación en cascada ← más usado</li>
+            <li><strong>SET NULL</strong> Pone NULL en las FK dependientes</li>
+            <li><strong>NO ACTION</strong> Igual efecto que RESTRICT</li>
+            <li><strong>SET DEFAULT</strong> Pone valor por defecto (no funciona en MySQL)</li>
+          </ul>
+          <div class="sublabel">Ejemplo con FK</div>
+          <div class="cb"><span class="kw">CREATE TABLE</span> <span class="tbl">prestamos</span> (
+            num <span class="tp">INT(2)</span> <span class="kw">PRIMARY KEY</span>,
+            socio <span class="tp">INT(4)</span>,
+            <span class="kw">CONSTRAINT</span> fk_prestamos_socios
+            <span class="kw">FOREIGN KEY</span> (socio)
+            <span class="kw">REFERENCES</span> <span class="tbl">socios</span>(socio_no)
+            <span class="kw">ON DELETE SET NULL</span>
+            <span class="kw">ON UPDATE CASCADE</span>
+            );
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 5. ALTER TABLE ── -->
+    <div class="section">
+      <div class="section-header"><span class="section-num">05</span><span class="section-title">ALTER TABLE</span><span class="section-line"></span><span class="section-src">UD3 §5.3</span></div>
+      <div class="g2">
+        <div class="card c-yellow">
+          <div class="card-label l-yellow">Modificar Columnas</div>
+          <div class="sublabel">Añadir columna</div>
+          <div class="cb"><span class="kw">ALTER TABLE</span> <span class="tbl">socios</span>
+            <span class="kw">ADD</span> [<span class="kw">COLUMN</span>] email <span class="tp">VARCHAR(9)</span>;
+          </div>
+          <div class="sublabel">Modificar tipo (sin cambiar nombre)</div>
+          <div class="cb"><span class="kw">ALTER TABLE</span> <span class="tbl">socios</span>
+            <span class="kw">MODIFY</span> apellidos <span class="tp">VARCHAR(14)</span> <span class="kw">NOT NULL</span>;
+          </div>
+          <div class="sublabel">Renombrar columna (y cambiar tipo)</div>
+          <div class="cb"><span class="kw">ALTER TABLE</span> <span class="tbl">socios</span>
+            <span class="kw">CHANGE</span> apellidos apellidos_a <span class="tp">VARCHAR(20)</span>;
+          </div>
+          <div class="sublabel">Borrar columna</div>
+          <div class="cb"><span class="kw">ALTER TABLE</span> <span class="tbl">socios</span>
+            <span class="kw">DROP COLUMN</span> fecha_alta;
+          </div>
+        </div>
+        <div class="card c-blue">
+          <div class="card-label l-blue">Gestión de Constraints y Tabla</div>
+          <div class="sublabel">Añadir constraint</div>
+          <div class="cb"><span class="kw">ALTER TABLE</span> <span class="tbl">socios</span>
+            <span class="kw">ADD CONSTRAINT</span> uq_tel <span class="kw">UNIQUE</span>(telefono);
+          </div>
+          <div class="sublabel">Borrar PK / FK</div>
+          <div class="cb"><span class="kw">ALTER TABLE</span> <span class="tbl">socios</span>
+            <span class="kw">DROP PRIMARY KEY</span>;
+
+            <span class="kw">ALTER TABLE</span> <span class="tbl">prestamos</span>
+            <span class="kw">DROP FOREIGN KEY</span> fk_prestamos_socios;
+          </div>
+          <div class="sublabel">Renombrar tabla</div>
+          <div class="cb"><span class="kw">ALTER TABLE</span> <span class="tbl">socios</span>
+            <span class="kw">RENAME TO</span> socios_nueva;
+            <span class="cmt">-- o también:</span>
+            <span class="kw">RENAME TABLE</span> <span class="tbl">socios</span> <span class="kw">TO</span> <span class="tbl">socios_nueva</span>;
+          </div>
+          <div class="sublabel">Eliminar tabla / BD</div>
+          <div class="cb"><span class="kw">DROP TABLE</span> [<span class="kw">IF EXISTS</span>] <span class="tbl">tabla</span>;
+            <span class="kw">DROP DATABASE</span> [<span class="kw">IF EXISTS</span>] nombre;
+          </div>
+          <div class="sublabel">Comandos de inspección</div>
+          <div class="cb"><span class="kw">SHOW DATABASES</span>;
+            <span class="kw">SHOW TABLES</span>;
+            <span class="kw">DESCRIBE</span> <span class="tbl">tabla</span>; <span class="cmt">-- estructura</span>
+            <span class="kw">SHOW CREATE TABLE</span> <span class="tbl">tabla</span>; <span class="cmt">-- DDL completo</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /wrapper -->
+</body>
+
+</html>

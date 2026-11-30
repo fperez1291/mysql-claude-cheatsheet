@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>VDL — MySQL Cheatsheet</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body>
+  <nav class="topnav">
+    <a class="nav-logo" href="../index.html">My<span>SQL</span></a>
+    <div class="nav-links">
+      <a class="nav-link" href="../index.html"><span class="nav-dot" style="background:#6b7280"></span>Índice</a>
+      <a class="nav-link" href="./ddl.html"><span class="nav-dot" style="background:#00c8f8"></span>DDL</a>
+      <a class="nav-link" href="./dml.html"><span class="nav-dot" style="background:#ff5e3a"></span>DML</a>
+      <a class="nav-link" href="./dql.html"><span class="nav-dot" style="background:#10b981"></span>DQL · Consultas</a>
+      <a class="nav-link active" href="./vdl.html"><span class="nav-dot" style="background:#c084fc"></span>VDL · Vistas</a>
+      <a class="nav-link" href="./prog.html"><span class="nav-dot" style="background:#f59e0b"></span>Programación</a>
+    </div>
+  </nav>
+
+  <div class="page-hero">
+    <div>
+      <div class="hero-eyebrow">UD5 §6 · View Definition Language</div>
+      <div class="hero-title" style="color:var(--fn-col)">VDL</div>
+      <div class="hero-desc">Las vistas son tablas virtuales definidas mediante una consulta SELECT. No almacenan datos, solo la definición.</div>
+      <div class="hero-tags">
+        <span class="htag" style="color:var(--fn-col);border-color:rgba(192,132,252,.3);background:rgba(192,132,252,.05)">CREATE VIEW</span>
+        <span class="htag" style="color:var(--fn-col);border-color:rgba(192,132,252,.3);background:rgba(192,132,252,.05)">DROP VIEW</span>
+        <span class="htag" style="color:var(--fn-col);border-color:rgba(192,132,252,.3);background:rgba(192,132,252,.05)">OR REPLACE</span>
+        <span class="htag" style="color:var(--fn-col);border-color:rgba(192,132,252,.3);background:rgba(192,132,252,.05)">CHECK OPTION</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrapper">
+
+    <!-- ── 1. QUÉ ES UNA VISTA ── -->
+    <div class="section">
+      <div class="section-header"><span class="section-num">01</span><span class="section-title">¿Qué es una Vista?</span><span class="section-line"></span><span class="section-src">UD5 §6.1</span></div>
+      <div class="g3">
+        <div class="card c-purple">
+          <div class="card-label l-purple">Seguridad</div>
+          <p style="font-size:12.5px;color:var(--text-mid);line-height:1.65">Oculta datos confidenciales (p.ej. salario, comisión) a usuarios que no deben verlos, dándoles acceso solo a la vista.</p>
+        </div>
+        <div class="card c-purple">
+          <div class="card-label l-purple">Comodidad</div>
+          <p style="font-size:12.5px;color:var(--text-mid);line-height:1.65">Encapsula consultas complejas (JOINs, agrupaciones) como si fuera una tabla simple. Reutilizable en cualquier consulta.</p>
+        </div>
+        <div class="card c-purple">
+          <div class="card-label l-purple">Independencia</div>
+          <p style="font-size:12.5px;color:var(--text-mid);line-height:1.65">Abstrae cambios en la estructura de las tablas base: renombrar columnas o tablas no afecta a los usuarios de la vista.</p>
+        </div>
+      </div>
+      <div class="note purple" style="margin-top:14px">Las vistas no ocupan espacio de datos. El gestor transforma transparentemente cada consulta sobre la vista en la consulta real sobre las tablas base.</div>
+    </div>
+
+    <!-- ── 2. SINTAXIS ── -->
+    <div class="section">
+      <div class="section-header"><span class="section-num">02</span><span class="section-title">Crear · Modificar · Eliminar Vistas</span><span class="section-line"></span><span class="section-src">UD5 §6.2</span></div>
+      <div class="g2">
+        <div class="card c-purple">
+          <div class="card-label l-purple">Sintaxis Completa</div>
+          <div class="full-syn"><span class="kw">CREATE</span> [<span class="kw">OR REPLACE</span>]
+            <span class="kw">VIEW</span> <span class="tbl">NombreVista</span>
+            [(<span class="tbl">col1</span>, <span class="tbl">col2</span>, ...)]
+            <span class="kw">AS</span>
+            ConsultaSelect
+            [<span class="kw">WITH</span> [<span class="kw">CASCADED</span> | <span class="kw">LOCAL</span>] <span class="kw">CHECK OPTION</span>];
+          </div>
+          <div class="sublabel">Ejemplo básico</div>
+          <div class="cb"><span class="cmt">-- Vista de empleados del depto 30</span>
+            <span class="kw">CREATE VIEW</span> <span class="tbl">emple_dep30</span> <span class="kw">AS</span>
+            <span class="kw">SELECT</span> <span class="op">*</span>
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>
+            <span class="kw">WHERE</span> dep_no <span class="op">=</span> <span class="num">30</span>;
+          </div>
+          <div class="sublabel">Vista con columnas renombradas</div>
+          <div class="cb"><span class="kw">CREATE VIEW</span>
+            <span class="tbl">vista_emp</span> (numero, nombre, sueldo)
+            <span class="kw">AS</span>
+            <span class="kw">SELECT</span> emp_no, apellido, salario
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>
+            <span class="kw">WHERE</span> dep_no <span class="op">=</span> <span class="num">10</span>;
+          </div>
+          <div class="sublabel">Vista con JOIN</div>
+          <div class="cb"><span class="kw">CREATE VIEW</span> <span class="tbl">vista_emp_dep</span> <span class="kw">AS</span>
+            <span class="kw">SELECT</span> e.apellido, e.salario,
+            d.dnombre
+            <span class="kw">FROM</span> <span class="tbl">empleados</span> e
+            <span class="kw">JOIN</span> <span class="tbl">departamentos</span> d
+            <span class="kw">ON</span> e.dep_no <span class="op">=</span> d.dep_no;
+          </div>
+        </div>
+
+        <div class="card c-violet">
+          <div class="card-label l-violet">Usar · Modificar · Eliminar</div>
+          <div class="sublabel">Usar como tabla normal</div>
+          <div class="cb"><span class="cmt">-- Consulta sobre la vista</span>
+            <span class="kw">SELECT</span> <span class="op">*</span>
+            <span class="kw">FROM</span> <span class="tbl">emple_dep30</span>;
+
+            <span class="cmt">-- Con filtros adicionales</span>
+            <span class="kw">SELECT</span> apellido
+            <span class="kw">FROM</span> <span class="tbl">emple_dep30</span>
+            <span class="kw">WHERE</span> salario <span class="op">></span> <span class="num">2000</span>;
+
+            <span class="cmt">-- Insertar a través de vista
+              -- (solo si es una vista simple, 1 tabla)</span>
+            <span class="kw">INSERT INTO</span> <span class="tbl">emple_dep30</span>
+            (emp_no, apellido, dep_no)
+            <span class="kw">VALUES</span> (<span class="num">9999</span>, <span class="str">'NUEVO'</span>, <span class="num">30</span>);
+          </div>
+          <div class="sublabel">Modificar la vista</div>
+          <div class="cb"><span class="cmt">-- Reemplazar definición existente</span>
+            <span class="kw">CREATE OR REPLACE VIEW</span>
+            <span class="tbl">emple_dep30</span> <span class="kw">AS</span>
+            <span class="kw">SELECT</span> emp_no, apellido, salario
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>
+            <span class="kw">WHERE</span> dep_no <span class="op">=</span> <span class="num">30</span>;
+          </div>
+          <div class="sublabel">Eliminar vista</div>
+          <div class="cb"><span class="kw">DROP VIEW</span> [<span class="kw">IF EXISTS</span>] <span class="tbl">emple_dep30</span>;</div>
+          <div class="sublabel">CHECK OPTION</div>
+          <div class="cb"><span class="cmt">-- Impide insertar/modificar filas
+              -- que no cumplan el WHERE de la vista</span>
+            <span class="kw">CREATE VIEW</span> <span class="tbl">emple_dep30</span> <span class="kw">AS</span>
+            <span class="kw">SELECT</span> <span class="op">*</span>
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>
+            <span class="kw">WHERE</span> dep_no <span class="op">=</span> <span class="num">30</span>
+            <span class="kw">WITH CHECK OPTION</span>;
+          </div>
+          <div class="note purple">CASCADED (defecto): aplica CHECK a todas las vistas de la cadena. LOCAL: solo a la vista actual.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 3. DICCIONARIO ── -->
+    <div class="section">
+      <div class="section-header"><span class="section-num">03</span><span class="section-title">Consultar Vistas en el Diccionario de Datos</span><span class="section-line"></span><span class="section-src">UD5 §6</span></div>
+      <div class="g2">
+        <div class="card c-blue">
+          <div class="card-label l-blue">Listar y describir vistas</div>
+          <div class="cb"><span class="cmt">-- Ver todas las vistas de la BD</span>
+            <span class="kw">SHOW FULL TABLES</span>
+            <span class="kw">WHERE</span> Table_type <span class="op">=</span> <span class="str">'VIEW'</span>;
+
+            <span class="cmt">-- Estructura de la vista</span>
+            <span class="kw">DESCRIBE</span> <span class="tbl">emple_dep30</span>;
+
+            <span class="cmt">-- Definición completa</span>
+            <span class="kw">SHOW CREATE VIEW</span> <span class="tbl">emple_dep30</span>;
+          </div>
+        </div>
+        <div class="card c-green">
+          <div class="card-label l-green">information_schema</div>
+          <div class="cb"><span class="kw">SELECT</span> table_name,
+            view_definition,
+            check_option,
+            is_updatable
+            <span class="kw">FROM</span> information_schema.views
+            <span class="kw">WHERE</span> table_schema
+            <span class="op">=</span> <span class="str">'nombre_bd'</span>;
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 4. CUÁNDO USAR VISTAS ── -->
+    <div class="section">
+      <div class="section-header"><span class="section-num">04</span><span class="section-title">Casos de Uso Típicos</span><span class="section-line"></span><span class="section-src">UD5 §6.1</span></div>
+      <div class="g2">
+        <div class="card c-purple">
+          <div class="card-label l-purple">Ocultar columnas sensibles</div>
+          <div class="cb"><span class="cmt">-- Vista pública sin salario ni comisión</span>
+            <span class="kw">CREATE VIEW</span> <span class="tbl">emp_publico</span> <span class="kw">AS</span>
+            <span class="kw">SELECT</span> emp_no, apellido,
+            oficio, director,
+            fecha_alta, dep_no
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>;
+          </div>
+        </div>
+        <div class="card c-violet">
+          <div class="card-label l-violet">Simplificar consultas complejas</div>
+          <div class="cb"><span class="cmt">-- Vista con estadísticas por depto</span>
+            <span class="kw">CREATE VIEW</span> <span class="tbl">stats_depto</span> <span class="kw">AS</span>
+            <span class="kw">SELECT</span> d.dep_no,
+            d.dnombre,
+            <span class="fn">COUNT</span>(<span class="op">*</span>) nemplead,
+            <span class="fn">AVG</span>(salario) media_sal,
+            <span class="fn">MAX</span>(salario) max_sal
+            <span class="kw">FROM</span> <span class="tbl">empleados</span> e
+            <span class="kw">JOIN</span> <span class="tbl">departamentos</span> d
+            <span class="kw">ON</span> e.dep_no <span class="op">=</span> d.dep_no
+            <span class="kw">GROUP BY</span> d.dep_no, d.dnombre;
+
+            <span class="cmt">-- Luego usar como tabla normal:</span>
+            <span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> <span class="tbl">stats_depto</span>
+            <span class="kw">WHERE</span> media_sal <span class="op">></span> <span class="num">2000</span>;
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+
+</html>

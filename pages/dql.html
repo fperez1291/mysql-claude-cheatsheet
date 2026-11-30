@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DQL — MySQL Cheatsheet</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+
+<body>
+  <nav class="topnav">
+    <a class="nav-logo" href="../index.html">My<span>SQL</span></a>
+    <div class="nav-links">
+      <a class="nav-link" href="../index.html"><span class="nav-dot" style="background:#6b7280"></span>Índice</a>
+      <a class="nav-link" href="./ddl.html"><span class="nav-dot" style="background:#00c8f8"></span>DDL</a>
+      <a class="nav-link" href="./dml.html"><span class="nav-dot" style="background:#ff5e3a"></span>DML</a>
+      <a class="nav-link active" href="./dql.html"><span class="nav-dot" style="background:#10b981"></span>DQL · Consultas</a>
+      <a class="nav-link" href="./vdl.html"><span class="nav-dot" style="background:#c084fc"></span>VDL · Vistas</a>
+      <a class="nav-link" href="./prog.html"><span class="nav-dot" style="background:#f59e0b"></span>Programación</a>
+    </div>
+  </nav>
+
+  <div class="page-hero">
+    <div>
+      <div class="hero-eyebrow">UD5 · Data Query Language</div>
+      <div class="hero-title" style="color:var(--accent4)">DQL</div>
+      <div class="hero-desc">Consultas sencillas, agrupación, subconsultas y combinación de tablas. La sentencia SELECT en toda su extensión.</div>
+      <div class="hero-tags">
+        <span class="htag" style="color:var(--accent4);border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.05)">SELECT</span>
+        <span class="htag" style="color:var(--accent4);border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.05)">WHERE</span>
+        <span class="htag" style="color:var(--accent4);border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.05)">GROUP BY / HAVING</span>
+        <span class="htag" style="color:var(--accent4);border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.05)">Subconsultas</span>
+        <span class="htag" style="color:var(--accent4);border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.05)">JOINs</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrapper">
+
+    <!-- ── 1. FORMATO COMPLETO SELECT ── -->
+    <div class="section">
+      <div class="section-header"><span class="section-num">01</span><span class="section-title">Formato Completo de SELECT</span><span class="section-line"></span><span class="section-src">UD5 §1–2</span></div>
+      <div class="card c-green">
+        <div class="card-label l-green">Sintaxis Completa</div>
+        <div class="full-syn"><span class="kw">SELECT</span> [<span class="kw">ALL</span> | <span class="kw">DISTINCT</span>]
+          { <span class="op">*</span> | ExpresionColumna [[<span class="kw">AS</span>] alias] [, ...] }
+          <span class="kw">FROM</span> <span class="tbl">NombreTabla</span> [alias] [, <span class="tbl">NombreTabla</span> [alias] ...]
+          [{<span class="kw">INNER</span> | <span class="kw">LEFT</span> | <span class="kw">RIGHT</span>} [<span class="kw">OUTER</span>] <span class="kw">JOIN</span> <span class="tbl">Tabla</span> [alias] <span class="kw">ON</span> condicion]
+          [<span class="kw">WHERE</span> condicionSeleccion]
+          [<span class="kw">GROUP BY</span> ExpresionAgrupacion [, ...]
+          [<span class="kw">HAVING</span> condicionGrupos]]
+          [<span class="kw">ORDER BY</span> {ExpresionColumna | posicion} [<span class="kw">ASC</span> | <span class="kw">DESC</span>] [, ...]]
+          [<span class="kw">LIMIT</span> [offset,] n];
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 2. CONSULTAS BÁSICAS ── -->
+    <div class="section">
+      <div class="section-header"><span class="section-num">02</span><span class="section-title">Consultas Sencillas · WHERE · ORDER BY · LIMIT</span><span class="section-line"></span><span class="section-src">UD5 §1</span></div>
+      <div class="g3">
+        <div class="card c-green">
+          <div class="card-label l-green">SELECT básico</div>
+          <div class="cb"><span class="cmt">-- Todas las columnas</span>
+            <span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> <span class="tbl">empleados</span>;
+
+            <span class="cmt">-- Columnas específicas con alias</span>
+            <span class="kw">SELECT</span> emp_no <span class="str">"Nº EMP"</span>,
+            apellido <span class="str">"Nombre"</span>,
+            salario <span class="kw">AS</span> sal
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>;
+
+            <span class="cmt">-- Sin duplicados</span>
+            <span class="kw">SELECT DISTINCT</span> oficio
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>;
+
+            <span class="cmt">-- Expresión calculada</span>
+            <span class="kw">SELECT</span> apellido,
+            salario <span class="op">+</span> <span class="fn">IFNULL</span>(comision,<span class="num">0</span>)
+            <span class="kw">AS</span> total
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>;
+          </div>
+        </div>
+
+        <div class="card c-blue">
+          <div class="card-label l-blue">WHERE — Condiciones</div>
+          <div class="cb"><span class="cmt">-- Igualdad / comparación</span>
+            <span class="kw">WHERE</span> oficio <span class="op">=</span> <span class="str">'ANALISTA'</span>
+            <span class="kw">WHERE</span> salario <span class="op">></span> <span class="num">1500</span>
+
+            <span class="cmt">-- BETWEEN</span>
+            <span class="kw">WHERE</span> salario
+            <span class="kw">BETWEEN</span> <span class="num">1000</span> <span class="kw">AND</span> <span class="num">2000</span>
+
+            <span class="cmt">-- IN / NOT IN</span>
+            <span class="kw">WHERE</span> dep_no <span class="kw">IN</span> (<span class="num">10</span>, <span class="num">30</span>)
+            <span class="kw">WHERE</span> dep_no <span class="kw">NOT IN</span> (<span class="num">10</span>, <span class="num">30</span>)
+
+            <span class="cmt">-- LIKE (% = cualquier cadena, _ = 1 char)</span>
+            <span class="kw">WHERE</span> apellido <span class="kw">LIKE</span> <span class="str">'A%'</span>
+            <span class="kw">WHERE</span> apellido <span class="kw">LIKE</span> <span class="str">'_ARCIA'</span>
+            <span class="kw">WHERE</span> apellido <span class="kw">NOT LIKE</span> <span class="str">'A%'</span>
+
+            <span class="cmt">-- NULL</span>
+            <span class="kw">WHERE</span> comision <span class="kw">IS NULL</span>
+            <span class="kw">WHERE</span> comision <span class="kw">IS NOT NULL</span>
+
+            <span class="cmt">-- Lógicos</span>
+            <span class="kw">WHERE</span> oficio <span class="op">=</span> <span class="str">'VEN'</span>
+            <span class="kw">AND</span> salario <span class="op">></span> <span class="num">1500</span>
+            <span class="kw">WHERE</span> oficio <span class="op">=</span> <span class="str">'VEN'</span>
+            <span class="kw">OR</span> salario <span class="op">></span> <span class="num">1500</span>
+            <span class="kw">WHERE NOT</span> (oficio <span class="op">=</span> <span class="str">'VEN'</span>)
+          </div>
+        </div>
+
+        <div class="card c-orange">
+          <div class="card-label l-orange">ORDER BY · LIMIT</div>
+          <div class="cb"><span class="cmt">-- Ascendente (por defecto)</span>
+            <span class="kw">ORDER BY</span> apellido;
+            <span class="kw">ORDER BY</span> apellido <span class="kw">ASC</span>;
+
+            <span class="cmt">-- Descendente</span>
+            <span class="kw">ORDER BY</span> salario <span class="kw">DESC</span>;
+
+            <span class="cmt">-- Múltiples criterios</span>
+            <span class="kw">ORDER BY</span> dep_no <span class="kw">ASC</span>,
+            salario <span class="kw">DESC</span>;
+
+            <span class="cmt">-- Por posición (nº de columna)</span>
+            <span class="kw">ORDER BY</span> <span class="num">2</span> <span class="kw">DESC</span>;
+
+            <span class="cmt">-- LIMIT n: primeras n filas</span>
+            <span class="kw">LIMIT</span> <span class="num">5</span>;
+
+            <span class="cmt">-- LIMIT offset, n: desde fila offset+1</span>
+            <span class="kw">LIMIT</span> <span class="num">4</span>, <span class="num">3</span>;
+            <span class="cmt">-- → filas 5ª, 6ª, 7ª (offset empieza en 0)</span>
+          </div>
+          <div class="note orange">ORDER BY no puede usar funciones de grupo directamente → referenciar por posición.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 3. FUNCIONES DE GRUPO ── -->
+    <div class="section">
+      <div class="section-header"><span class="section-num">03</span><span class="section-title">Funciones de Grupo · GROUP BY · HAVING</span><span class="section-line"></span><span class="section-src">UD5 §2</span></div>
+      <div class="g2">
+        <div class="card c-purple">
+          <div class="card-label l-purple">Funciones Agregadas</div>
+          <table class="rt">
+            <thead>
+              <tr>
+                <th>Función</th>
+                <th>Devuelve</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>COUNT(*)</td>
+                <td>Total de filas del grupo (incluye NULLs)</td>
+              </tr>
+              <tr>
+                <td>COUNT(col)</td>
+                <td>Filas con valor no NULL en col</td>
+              </tr>
+              <tr>
+                <td>COUNT(DISTINCT col)</td>
+                <td>Valores únicos no NULL</td>
+              </tr>
+              <tr>
+                <td>SUM(col)</td>
+                <td>Suma de los valores (ignora NULL)</td>
+              </tr>
+              <tr>
+                <td>AVG(col)</td>
+                <td>Media aritmética (ignora NULL)</td>
+              </tr>
+              <tr>
+                <td>MAX(col)</td>
+                <td>Valor máximo</td>
+              </tr>
+              <tr>
+                <td>MIN(col)</td>
+                <td>Valor mínimo</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="note purple">AVG(col) ≠ SUM(col)/COUNT(*) cuando hay NULLs.<br>AVG ignora NULLs; COUNT(*) cuenta todas las filas.</div>
+          <div class="sublabel">Ejemplos sin agrupación</div>
+          <div class="cb"><span class="kw">SELECT</span> <span class="fn">COUNT</span>(<span class="op">*</span>), <span class="fn">SUM</span>(salario),
+            <span class="fn">AVG</span>(salario),
+            <span class="fn">MAX</span>(salario), <span class="fn">MIN</span>(salario)
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>;
+          </div>
+        </div>
+
+        <div class="card c-green">
+          <div class="card-label l-green">GROUP BY · HAVING</div>
+          <div class="cb"><span class="cmt">-- Salario medio por departamento</span>
+            <span class="kw">SELECT</span> dep_no,
+            <span class="fn">AVG</span>(salario) <span class="str">"Media"</span>
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>
+            <span class="kw">GROUP BY</span> dep_no;
+
+            <span class="cmt">-- Empleados por oficio</span>
+            <span class="kw">SELECT</span> oficio,
+            <span class="fn">COUNT</span>(<span class="op">*</span>) <span class="str">"Nº"</span>
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>
+            <span class="kw">GROUP BY</span> oficio;
+
+            <span class="cmt">-- HAVING: filtro sobre grupos</span>
+            <span class="kw">SELECT</span> oficio, <span class="fn">COUNT</span>(<span class="op">*</span>)
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>
+            <span class="kw">GROUP BY</span> oficio
+            <span class="kw">HAVING</span> <span class="fn">COUNT</span>(<span class="op">*</span>) <span class="op">>=</span> <span class="num">2</span>;
+
+            <span class="cmt">-- WHERE (filas) + HAVING (grupos)</span>
+            <span class="kw">SELECT</span> dep_no, <span class="fn">AVG</span>(salario)
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>
+            <span class="kw">WHERE</span> oficio <span class="op">!=</span> <span class="str">'DIRECTOR'</span>
+            <span class="kw">GROUP BY</span> dep_no
+            <span class="kw">HAVING</span> <span class="fn">AVG</span>(salario) <span class="op">></span> <span class="num">2000</span>
+            <span class="kw">ORDER BY</span> <span class="num">2</span> <span class="kw">DESC</span>
+            <span class="kw">LIMIT</span> <span class="num">3</span>;
+          </div>
+          <div class="note green">HAVING solo tiene sentido con GROUP BY.<br>No se pueden usar alias en GROUP BY ni en HAVING.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 4. SUBCONSULTAS ── -->
+    <div class="section">
+      <div class="section-header"><span class="section-num">04</span><span class="section-title">Subconsultas</span><span class="section-line"></span><span class="section-src">UD5 §3</span></div>
+      <div class="g3">
+        <div class="card c-blue">
+          <div class="card-label l-blue">Escalar (devuelve 1 valor)</div>
+          <div class="cb"><span class="cmt">-- Empleados con salario > media</span>
+            <span class="kw">SELECT</span> apellido, salario
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>
+            <span class="kw">WHERE</span> salario <span class="op">></span>
+            (<span class="kw">SELECT</span> <span class="fn">AVG</span>(salario)
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>);
+          </div>
+          <div class="sublabel">En HAVING</div>
+          <div class="cb"><span class="kw">SELECT</span> dep_no, <span class="fn">AVG</span>(salario)
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>
+            <span class="kw">GROUP BY</span> dep_no
+            <span class="kw">HAVING</span> <span class="fn">AVG</span>(salario) <span class="op">>=</span>
+            (<span class="kw">SELECT</span> <span class="fn">AVG</span>(salario)
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>);
+          </div>
+        </div>
+
+        <div class="card c-orange">
+          <div class="card-label l-orange">Lista (IN / NOT IN)</div>
+          <div class="cb"><span class="cmt">-- Depts con al menos 1 empleado</span>
+            <span class="kw">SELECT</span> <span class="op">*</span>
+            <span class="kw">FROM</span> <span class="tbl">departamentos</span>
+            <span class="kw">WHERE</span> dep_no <span class="kw">IN</span> (
+            <span class="kw">SELECT DISTINCT</span> dep_no
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>);
+          </div>
+          <div class="cb"><span class="cmt">-- Depts sin empleados</span>
+            <span class="kw">SELECT</span> <span class="op">*</span>
+            <span class="kw">FROM</span> <span class="tbl">departamentos</span>
+            <span class="kw">WHERE</span> dep_no <span class="kw">NOT IN</span> (
+            <span class="kw">SELECT DISTINCT</span> dep_no
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>);
+          </div>
+        </div>
+
+        <div class="card c-purple">
+          <div class="card-label l-purple">EXISTS · ANY · ALL</div>
+          <div class="cb"><span class="cmt">-- EXISTS: verdadero si hay filas</span>
+            <span class="kw">WHERE EXISTS</span>
+            (<span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> <span class="tbl">empleados</span>
+            <span class="kw">WHERE</span> dep_no <span class="op">=</span> d.dep_no)
+
+            <span class="cmt">-- NOT EXISTS</span>
+            <span class="kw">WHERE NOT EXISTS</span>
+            (<span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> <span class="tbl">empleados</span>
+            <span class="kw">WHERE</span> dep_no <span class="op">=</span> d.dep_no)
+
+            <span class="cmt">-- ANY: al menos uno cumple</span>
+            <span class="kw">WHERE</span> salario <span class="op">></span> <span class="kw">ANY</span>
+            (<span class="kw">SELECT</span> salario
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>
+            <span class="kw">WHERE</span> dep_no <span class="op">=</span> <span class="num">10</span>)
+
+            <span class="cmt">-- ALL: todos cumplen</span>
+            <span class="kw">WHERE</span> salario <span class="op">></span> <span class="kw">ALL</span>
+            (<span class="kw">SELECT</span> salario
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>
+            <span class="kw">WHERE</span> dep_no <span class="op">=</span> <span class="num">10</span>)
+          </div>
+        </div>
+
+        <div class="card c-yellow span3">
+          <div class="card-label l-yellow">Subconsultas Anidadas · En UPDATE · En DELETE</div>
+          <div class="g3">
+            <div>
+              <div class="sublabel">Anidada en WHERE</div>
+              <div class="cb"><span class="cmt">-- Dept con más vendedores</span>
+                <span class="kw">SELECT</span> dep_no, dnombre
+                <span class="kw">FROM</span> <span class="tbl">departamentos</span>
+                <span class="kw">WHERE</span> dep_no <span class="op">=</span> (
+                <span class="kw">SELECT</span> dep_no
+                <span class="kw">FROM</span> <span class="tbl">empleados</span>
+                <span class="kw">WHERE</span> oficio <span class="op">=</span> <span class="str">'VENDEDOR'</span>
+                <span class="kw">GROUP BY</span> dep_no
+                <span class="kw">HAVING</span> <span class="fn">COUNT</span>(<span class="op">*</span>) <span class="op">=</span> (
+                <span class="kw">SELECT</span> <span class="fn">COUNT</span>(<span class="op">*</span>)
+                <span class="kw">FROM</span> <span class="tbl">empleados</span>
+                <span class="kw">WHERE</span> oficio<span class="op">=</span><span class="str">'VENDEDOR'</span>
+                ) <span class="kw">LIMIT</span> <span class="num">1</span>
+                );
+              </div>
+            </div>
+            <div>
+              <div class="sublabel">Subconsulta en UPDATE</div>
+              <div class="cb"><span class="kw">UPDATE</span> <span class="tbl">empleados</span>
+                <span class="kw">SET</span> comision <span class="op">=</span>
+                comision <span class="op">+</span> <span class="num">500</span>
+                <span class="kw">WHERE</span> dep_no <span class="op">=</span> (
+                <span class="kw">SELECT</span> dep_no
+                <span class="kw">FROM</span> <span class="tbl">departamentos</span>
+                <span class="kw">WHERE</span> dnombre
+                <span class="op">=</span> <span class="str">'VENTAS'</span>);
+              </div>
+            </div>
+            <div>
+              <div class="sublabel">Subconsulta en DELETE</div>
+              <div class="cb"><span class="cmt">-- Borrar depts con < 3 emp</span>
+                    <span class="kw">DELETE FROM</span> <span class="tbl">departamentos</span>
+                    <span class="kw">WHERE</span> dep_no <span class="kw">IN</span> (
+                    <span class="kw">SELECT</span> dep_no
+                    <span class="kw">FROM</span> <span class="tbl">empleados2</span>
+                    <span class="kw">GROUP BY</span> dep_no
+                    <span class="kw">HAVING</span>
+                    <span class="fn">COUNT</span>(<span class="op">*</span>) <span class="op">&lt;</span> <span class="num">3</span>);</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── 5. JOINs ── -->
+    <div class="section">
+      <div class="section-header"><span class="section-num">05</span><span class="section-title">JOINs — Combinación de Tablas</span><span class="section-line"></span><span class="section-src">UD5 §4</span></div>
+      <div class="g2">
+        <div class="card c-green">
+          <div class="card-label l-green">INNER JOIN (Composición Simple)</div>
+          <div class="sublabel">Sintaxis implícita con WHERE</div>
+          <div class="cb"><span class="kw">SELECT</span> e.emp_no, e.apellido,
+            d.dnombre, d.localidad
+            <span class="kw">FROM</span> <span class="tbl">empleados</span> e,
+            <span class="tbl">departamentos</span> d
+            <span class="kw">WHERE</span> e.dep_no <span class="op">=</span> d.dep_no;
+          </div>
+          <div class="sublabel">Sintaxis explícita (recomendada)</div>
+          <div class="cb"><span class="kw">SELECT</span> e.emp_no, e.apellido,
+            d.dnombre, d.localidad
+            <span class="kw">FROM</span> <span class="tbl">empleados</span> e
+            <span class="kw">INNER JOIN</span> <span class="tbl">departamentos</span> d
+            <span class="kw">ON</span> e.dep_no <span class="op">=</span> d.dep_no;
+          </div>
+          <div class="sublabel">JOIN con múltiples condiciones</div>
+          <div class="cb"><span class="kw">SELECT</span> e.apellido, d.dnombre
+            <span class="kw">FROM</span> <span class="tbl">empleados</span> e
+            <span class="kw">INNER JOIN</span> <span class="tbl">departamentos</span> d
+            <span class="kw">ON</span> e.dep_no <span class="op">=</span> d.dep_no
+            <span class="kw">AND</span> e.oficio <span class="op">=</span> <span class="str">'ANALISTA'</span>;
+          </div>
+          <div class="sublabel">Auto-Join (misma tabla, alias obligatorio)</div>
+          <div class="cb"><span class="cmt">-- Empleado y su director</span>
+            <span class="kw">SELECT</span> e1.apellido <span class="str">"Empleado"</span>,
+            e2.apellido <span class="str">"Director"</span>
+            <span class="kw">FROM</span> <span class="tbl">empleados</span> e1,
+            <span class="tbl">empleados</span> e2
+            <span class="kw">WHERE</span> e1.director <span class="op">=</span> e2.emp_no;
+          </div>
+          <div class="sublabel">JOIN de tres tablas</div>
+          <div class="cb"><span class="kw">SELECT</span> e.apellido, d.dnombre,
+            p.producto
+            <span class="kw">FROM</span> <span class="tbl">empleados</span> e
+            <span class="kw">JOIN</span> <span class="tbl">departamentos</span> d
+            <span class="kw">ON</span> e.dep_no <span class="op">=</span> d.dep_no
+            <span class="kw">JOIN</span> <span class="tbl">pedidos</span> p
+            <span class="kw">ON</span> e.emp_no <span class="op">=</span> p.emp_no;
+          </div>
+        </div>
+
+        <div class="card c-yellow">
+          <div class="card-label l-yellow">LEFT JOIN · RIGHT JOIN (OUTER)</div>
+          <div class="sublabel">LEFT JOIN — todas las filas de la tabla izquierda</div>
+          <div class="cb"><span class="cmt">-- Todos los departamentos,
+              -- con o sin empleados</span>
+            <span class="kw">SELECT</span> d.dnombre,
+            e.apellido
+            <span class="kw">FROM</span> <span class="tbl">departamentos</span> d
+            <span class="kw">LEFT JOIN</span> <span class="tbl">empleados</span> e
+            <span class="kw">ON</span> d.dep_no <span class="op">=</span> e.dep_no;
+          </div>
+          <div class="note yellow">Los departamentos sin empleados aparecen con NULL en columnas de empleados.</div>
+          <div class="sublabel">RIGHT JOIN — todas las filas de la derecha</div>
+          <div class="cb"><span class="kw">SELECT</span> d.dnombre,
+            e.apellido
+            <span class="kw">FROM</span> <span class="tbl">empleados</span> e
+            <span class="kw">RIGHT JOIN</span> <span class="tbl">departamentos</span> d
+            <span class="kw">ON</span> e.dep_no <span class="op">=</span> d.dep_no;
+          </div>
+          <div class="sublabel">Producto Cartesiano (CROSS JOIN)</div>
+          <div class="cb"><span class="cmt">-- Sin condición = producto cartesiano</span>
+            <span class="kw">SELECT</span> <span class="op">*</span>
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>,
+            <span class="tbl">departamentos</span>;
+            <span class="cmt">-- 9 empleados × 4 deptos = 36 filas</span>
+
+            <span class="cmt">-- Equivalente explícito</span>
+            <span class="kw">SELECT</span> <span class="op">*</span>
+            <span class="kw">FROM</span> <span class="tbl">empleados</span>
+            <span class="kw">CROSS JOIN</span> <span class="tbl">departamentos</span>;
+          </div>
+          <div class="sublabel">Resumen visual</div>
+          <table class="rt">
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Filas resultado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>INNER JOIN</td>
+                <td>Solo filas con match en ambas tablas</td>
+              </tr>
+              <tr>
+                <td>LEFT JOIN</td>
+                <td>Todas las de izquierda + match derecha (NULL si no)</td>
+              </tr>
+              <tr>
+                <td>RIGHT JOIN</td>
+                <td>Todas las de derecha + match izquierda (NULL si no)</td>
+              </tr>
+              <tr>
+                <td>CROSS JOIN</td>
+                <td>Producto cartesiano: n×m filas</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</body>
+
+</html>

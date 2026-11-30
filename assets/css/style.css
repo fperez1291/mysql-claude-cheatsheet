@@ -233,7 +233,7 @@ body {
     border-radius: 2px;
 }
 
-/* ── GRIDS ── */
+/* ── GRIDS & FLEX ── */
 .g2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -241,9 +241,9 @@ body {
 }
 
 .g3 {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 }
 
 .g4 {
@@ -593,7 +593,6 @@ code,
 
 @media(max-width:900px) {
 
-    .g3,
     .g4 {
         grid-template-columns: 1fr 1fr;
     }
@@ -615,7 +614,6 @@ code,
 @media(max-width:600px) {
 
     .g2,
-    .g3,
     .g4 {
         grid-template-columns: 1fr;
     }
@@ -628,7 +626,7 @@ code,
 }
 
 .index-hero {
-    padding: 80px 64px 56px;
+    padding: 6rem 4.6rem 4rem;
     max-width: 900px;
 }
 
@@ -652,15 +650,15 @@ code,
     /* font-family: 'JetBrains Mono', monospace; */
     font-size: 16px;
     color: var(--text-mid);
-    margin-top: 22px;
+    margin-top: 2rem;
     line-height: 1.8;
 }
 
 .cards-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 16px;
-    padding: 0 64px 80px;
+    gap: 20px;
+    padding: 0 4.6rem 6rem;
 }
 
 .idx-card {
@@ -669,7 +667,7 @@ code,
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 6px;
-    padding: 24px;
+    padding: 1.8rem;
     text-decoration: none;
     position: relative;
     overflow: hidden;
@@ -718,7 +716,7 @@ code,
     /* font-family: 'JetBrains Mono', monospace; */
     /* font-size: 12px; */
     color: var(--text-dim);
-    margin-bottom: 10px;
+    margin-bottom: 1rem;
 }
 
 .ic-title {
@@ -726,28 +724,28 @@ code,
     font-weight: 800;
     letter-spacing: -0.5px;
     color: #fff;
-    margin-bottom: 6px;
+    margin-bottom: 0.5rem;
 }
 
 .ic-sub {
     /* font-family: 'JetBrains Mono', monospace; */
     /* font-size: 11px; */
     color: var(--text-dim);
-    margin-bottom: 14px;
+    margin-bottom: 1rem;
 }
 
 .ic-tags {
     display: flex;
     flex-wrap: wrap;
     gap: 5px;
-    margin-bottom: 16px;
+    margin-bottom: 1rem;
 }
 
 .ic-tag {
     font-family: var(--code-font);
     font-size: 12px;
     font-weight: 600;
-    padding: 2px 8px;
+    padding: .2rem 0.5rem;
     border-radius: 2px;
     border: 1px solid;
 }
@@ -766,7 +764,7 @@ code,
 .ud-badge {
     /* font-family: 'JetBrains Mono', monospace; */
     font-size: 13px;
-    padding: 3px 10px;
+    padding: 0.3rem 0.7rem;
     border-radius: 2px;
     border: 1px solid var(--border2);
     color: var(--text-dim);
